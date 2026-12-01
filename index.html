@@ -68,7 +68,7 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p id="lead"></p>
 <div class="kpis" id="kpis"></div>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#access">Access</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#ndc">NDCs</a><a href="#gaps">Data gaps</a><a href="#sources">Sources and status</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#access">Access</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#cooking">Clean cooking</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#ndc">NDCs</a><a href="#gaps">Data gaps</a><a href="#sources">Sources and status</a></nav>
 
 <section class="band" id="access"><div class="wrap">
 <h2 id="hAcc"></h2>
@@ -122,7 +122,37 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 </ul></div>
 </div></div></section>
 
-<section class="band alt" id="watch"><div class="wrap">
+<section class="band alt" id="cooking"><div class="wrap">
+<h2 id="hCk">Clean cooking</h2>
+<p id="ckLead"></p>
+<div class="kpis" id="ckk" style="margin-top:0;color:var(--ink)"></div>
+<div class="g73" style="margin-top:20px">
+<div class="card"><h3>Clean cooking access, Sub-Saharan Africa, urban vs rural</h3>
+<div class="fig" style="min-height:280px"><svg id="s4" role="img" aria-label="Line chart of clean cooking access in SSA, urban, total and rural"></svg></div>
+<div class="legend"><span><i style="background:var(--gr)"></i>Urban</span><span><i style="background:var(--or)"></i>All</span><span><i style="background:#d9a184"></i>Rural</span></div>
+<p class="small">Source: World Bank WDI (Tracking SDG7, from WHO), EG.CFT.ACCS.ZS, .UR.ZS, .RU.ZS. "Clean" means the main fuel is electricity, gas (LPG, biogas, natural gas), solar or alcohol. It says nothing about the stove's quality or whether the household still also burns wood.</p></div>
+<div class="card"><h3>What people in SSA mainly cook with, millions</h3><div class="bars" id="fuelbars"></div>
+<p id="fuelP"></p><p class="small" id="fuelsrc"></p></div>
+</div>
+<div class="card" style="margin-top:20px"><h3>Tier 4 and Tier 5 cooking, every SSA country with a Multi-Tier Framework survey</h3>
+<div class="seg" role="group" aria-label="Area" id="mtfA"><button aria-pressed="true" data-v="0">Nationwide</button><button aria-pressed="false" data-v="1">Urban</button><button aria-pressed="false" data-v="2">Rural</button></div>
+<div class="fig" style="min-height:300px"><svg id="s5" role="img" aria-label="Paired bars of the share of households at cooking Tier 4 and Tier 5 by surveyed country"></svg></div>
+<div class="legend"><span><i style="background:var(--tl)"></i>Tier 4</span><span><i style="background:var(--teal)"></i>Tier 5</span><span><i style="background:transparent;border:2px solid var(--or)"></i>Population using clean fuels, same country (WDI, latest year)</span></div>
+<div class="scroll" style="margin-top:12px"><table class="stack"><thead><tr><th>Country (survey year)</th><th>Tier 0 to 5</th><th class="n">Tier 4</th><th class="n">Tier 5</th><th class="n">Tier 4 + 5</th><th class="n">Clean fuels (WDI)</th></tr></thead><tbody id="mtfT"></tbody></table></div>
+<div class="legend"><span><i style="background:var(--or)"></i>Tier 0</span><span><i style="background:#d9a184"></i>Tier 1</span><span><i style="background:var(--un)"></i>Tier 2</span><span><i style="background:var(--po)"></i>Tier 3</span><span><i style="background:var(--tl)"></i>Tier 4</span><span><i style="background:var(--teal)"></i>Tier 5</span></div>
+<p class="small" id="mtfsrc"></p></div>
+<div class="g2" style="margin-top:20px">
+<div class="card"><h3>Fuel mix by country, urban vs rural</h3>
+<select id="fsel" aria-label="Choose a country" style="font:16px Inter;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);margin-bottom:8px"></select>
+<div id="fmix"></div><p class="small" id="fmixsrc"></p></div>
+<div class="card"><h3>Clean cooking in World Bank and AfDB projects</h3><p id="cfP"></p>
+<div class="scroll" style="max-height:360px;overflow-y:auto"><table class="stack"><thead><tr><th>Lender</th><th>Project</th><th>Year</th><th class="n">Whole project US$ m</th></tr></thead><tbody id="cfT"></tbody></table></div>
+<p class="small">These projects mention clean cooking or cookstoves in their World Bank records, or have cooking in their AfDB title. The amount is the whole project. Neither bank publishes how much of it goes to cooking, which is itself an advocacy ask.</p></div>
+</div>
+<div class="gap" style="margin-top:20px"><b>Where the data runs out</b><span id="ckgap"></span></div>
+</div></section>
+
+<section class="band" id="watch"><div class="wrap">
 <h2>Fossil-fuel watchlist and access flagships</h2>
 <div class="g2">
 <div class="card"><h3>Largest fossil-coded commitments, SSA, since 2015</h3><div class="scroll"><table class="stack"><thead><tr><th>Lender</th><th>Project</th><th>Year</th><th class="n">US$ m</th><th>Type</th></tr></thead><tbody id="fos"></tbody></table></div>
@@ -131,14 +161,14 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p class="small">AfDB disbursements from IATI; World Bank disbursements are not in the projects API ("n/a"). Access screened by title, not the full seven-criteria review.</p></div>
 </div></div></section>
 
-<section class="band" id="countries"><div class="wrap">
+<section class="band alt" id="countries"><div class="wrap">
 <h2>Country explorer: 48 Sub-Saharan countries</h2>
 <input type="search" id="q" placeholder="Search a country" aria-label="Search a country">
 <div class="scroll"><table class="stack" id="ct"><thead><tr><th><button data-k="name">Country</button></th><th class="n"><button data-k="a15">Access 2015</button></th><th class="n"><button data-k="a24" id="thL">Access latest</button></th><th class="n"><button data-k="d">Change</button></th><th class="n"><button data-k="c24">Clean cooking latest</button></th><th class="n"><button data-k="wb">WB energy US$ m</button></th><th class="n"><button data-k="af">AfDB energy US$ m</button></th><th><button data-k="ndc">Latest NDC</button></th><th class="n"><button data-k="cn">NDC conditional need US$ bn</button></th><th><button data-k="cp">M300 compact</button></th></tr></thead><tbody id="cb"></tbody></table></div>
 <p class="small">Click a column to sort. WB: IBRD/IDA energy-sector shares by approval year; AfDB: IATI energy activities by start year. Multi-country projects are not allocated to countries. NDC conditional need is the economy-wide figure stated in the NDC (Climate Watch), not energy only.</p>
 </div></section>
 
-<section class="band alt" id="ndc"><div class="wrap">
+<section class="band" id="ndc"><div class="wrap">
 <h2><span id="n3"></span> of 54 African countries have submitted a 2025 NDC; <span id="nb"></span> have filed a first transparency report</h2>
 <div class="g73">
 <div class="card"><div class="tiles" id="tiles"></div>
@@ -148,12 +178,12 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p>The next step is reading each new NDC for its electricity access, clean cooking and renewable targets, and linking them to the projects above.</p></div>
 </div></div></section>
 
-<section class="band" id="gaps"><div class="wrap">
+<section class="band alt" id="gaps"><div class="wrap">
 <h2>What we could not see: data gaps that are themselves an accountability finding</h2>
 <div class="g2" id="gapbox"></div>
 </div></section>
 
-<section class="band alt" id="sources"><div class="wrap">
+<section class="band" id="sources"><div class="wrap">
 <h2>Sources, method and data status</h2>
 <div class="g2"><div>
 <h3>Data status</h3><div class="scroll"><table><thead><tr><th>Source</th><th>Last refreshed</th><th>Status</th></tr></thead><tbody id="status"></tbody></table></div>
@@ -162,6 +192,7 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p><b>Access:</b> World Bank WDI API, SSA aggregate and 48 countries.</p>
 <p><b>World Bank finance:</b> Projects API, SSA regions, total IBRD/IDA commitment × energy sub-sector percentages, by board approval year. Years with less than 80% sector coding are left out. Mining, trust funds, IFC and MIGA excluded.</p>
 <p><b>AfDB finance:</b> AfDB IATI data via d-portal (XM-DAC-46002), energy CRS codes, North Africa and Djibouti excluded, classified by project title because CRS codes were unreliable. Year is activity start.</p>
+<p><b>Clean cooking:</b> WDI clean cooking total, urban and rural; WHO Global Health Observatory population by main cooking fuel; ESMAP Multi-Tier Framework survey results (cooking Tier 0 to 5) for the 11 SSA countries surveyed; World Bank Projects full-text search for clean cooking and cookstoves; AfDB IATI energy titles mentioning cooking.</p>
 <p><b>Mission 300:</b> World Bank Group Mission 300 Progress Portal and National Energy Compacts page; AfDB Mission 300 Progress Tracker (MapAfrica). <b>NDCs:</b> Climate Watch (WRI).</p>
 <p class="small">All amounts current US$, not inflation-adjusted. First-pass estimates from public data; check before publication.</p>
 </div></div></div></section>
@@ -174,6 +205,62 @@ const mm=v=>(v/1e6).toFixed(v>=1e7?0:1)+' m';
 const bar=(l,v,max,c,lab)=>`<div class="r"><span>${l}</span><div class="t"><i style="width:${Math.min(100,v/max*100)}%;background:${c}"></i></div><span class="v">${lab}</span></div>`;
 const kpi=(b,s,w,m)=>`<div class="kpi${w?' w':''}${m?' m':''}"><b>${b}</b><small>${s}</small></div>`;
 const RO=[];const obs=(el,fn)=>{const o=new ResizeObserver(fn);o.observe(el);RO.push(o)};
+function renderCook(D){
+const C=D.cook||{},T=C.trend,FU=C.fuels,M=C.mtf||[],CT=C.ctry||{},A=D.acc,L=A.years.length-1;
+const FN={bio:['Wood and other biomass','var(--or)'],ch:['Charcoal','#8f4424'],ke:['Kerosene','#d9a184'],coal:['Coal','var(--un)'],gas:['Gas (LPG, biogas, natural gas)','var(--teal)'],el:['Electricity','var(--gr)']};
+const nat=M.map(r=>({...r,t45:+((r.t4?.[0]||0)+(r.t5?.[0]||0)).toFixed(1)}));
+const avg45=nat.length?(nat.filter(r=>r.code!=='RWA').reduce((a,r)=>a+r.t45,0)/nat.filter(r=>r.code!=='RWA').length):null;
+$('#hCk').textContent=`${A.noC[L]} million people in Sub-Saharan Africa still cook with polluting fuels. Where households have been surveyed, ${avg45!=null?avg45.toFixed(1)+'%':'very few'} on average reach Tier 4 or Tier 5`;
+$('#ckLead').textContent=`The headline "clean cooking" rate (${A.c[L]}% in ${A.years[L]}) counts anyone whose main fuel is gas or electricity. The Multi-Tier Framework is stricter: Tier 4 and Tier 5 also require low smoke, safety, convenience, affordability and a reliable fuel supply. It is only measured in ${new Set(M.map(r=>r.name)).size} SSA countries.`;
+let k='';if(T){const l=T.years.length-1;k+=kpi(T.t[l]+'%',`clean cooking, all SSA, ${T.years[l]} (${T.t[0]}% in ${T.years[0]})`,0,1)+kpi(T.u[l]+'%',`urban clean cooking, ${T.years[l]} (${T.u[0]}% in ${T.years[0]})`,0,1)+kpi(T.r[l]+'%',`rural clean cooking, ${T.years[l]} (${T.r[0]}% in ${T.years[0]})`,0,1)}
+else k+=kpi(A.c[L]+'%',`clean cooking, all SSA, ${A.years[L]}`,0,1);
+if(FU){const l=FU.years.length-1;k+=kpi(Math.round(FU.series.bio[l]+FU.series.ch[l])+' m',`people relying mainly on wood or charcoal, ${FU.years[l]}`,0,1)}
+$('#ckk').innerHTML=k;$('#ckk').querySelectorAll('.kpi').forEach((e,i)=>{if(i===2||i===3)e.classList.add('w2')});
+// s4 trend
+const s4=$('#s4');if(T){const Y=T.years,n=Y.length-1;obs(s4,()=>{const Wd=s4.clientWidth,H=s4.clientHeight;if(!Wd)return;const nar=Wd<520,m={l:38,r:nar?12:56,t:12,b:26},iw=Wd-m.l-m.r,ih=H-m.t-m.b,mx=60;const x=i=>m.l+i*iw/n,y=v=>m.t+ih-v/mx*ih;let g='';
+for(const t of[0,20,40,60])g+=`<line x1="${m.l}" x2="${Wd-m.r}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)"/><text x="${m.l-6}" y="${y(t)+4}" font-size="11" text-anchor="end" fill="var(--soft)">${t}%</text>`;
+Y.forEach((yr,i)=>{if(!nar||i%3===0)g+=`<text x="${x(i)}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--soft)">${nar?"'"+String(yr).slice(2):yr}</text>`});
+for(const[kk,c,w]of[['u','var(--gr)',2.5],['t','var(--or)',4],['r','#d9a184',3]]){const v=T[kk];g+=`<polyline fill="none" stroke="${c}" stroke-width="${w}" points="${v.map((a,i)=>x(i)+','+y(a)).join(' ')}"/><circle cx="${x(n)}" cy="${y(v[n])}" r="4" fill="${c}"/>`+(nar?'':`<text x="${x(n)+8}" y="${y(v[n])+4}" font-size="12" font-weight="700" fill="var(--ink)">${v[n]}%</text>`)}
+s4.innerHTML=g})}else s4.outerHTML='<p class="small">Urban and rural series load with the next weekly refresh.</p>';
+// fuel bars
+if(FU){const l=FU.years.length-1,ks=Object.keys(FN).sort((a,b)=>FU.series[b][l]-FU.series[a][l]),mx=Math.max(...ks.map(f=>FU.series[f][l]));
+$('#fuelbars').innerHTML=ks.map(f=>bar(FN[f][0].replace(' (LPG, biogas, natural gas)',''),FU.series[f][l],mx,FN[f][1],Math.round(FU.series[f][l])+' m')).join('');
+const d=f=>Math.round(FU.series[f][l]-FU.series[f][0]);
+$('#fuelP').textContent=`Since ${FU.years[0]}, gas users grew by ${d('gas')} million and charcoal users by ${d('ch')} million, while wood users still grew by ${d('bio')} million. Kerosene fell by ${-d('ke')} million.`;
+$('#fuelsrc').textContent=`Source: WHO Global Health Observatory, population mainly relying on each fuel (PHE_HHAIR_POP_CATEGORY_FUELS), summed over 48 SSA countries, ${FU.years[l]} (latest modelled year). WHO models these from household surveys.`}
+else $('#fuelbars').innerHTML='<p class="small">Fuel breakdown loads with the next weekly refresh.</p>';
+// s5 tier 4/5
+let ar=0;const s5=$('#s5');const lab=r=>r.name.replace('São Tomé and Príncipe','São Tomé')+' '+r.year;
+const iso=c=>c==='MGD'?'MDG':c.slice(0,3);
+const d5=()=>{const rs=M.slice().sort((a,b)=>(b.t4[ar]+b.t5[ar])-(a.t4[ar]+a.t5[ar])),Wd=s5.clientWidth,H=s5.clientHeight;if(!Wd||!rs.length)return;const nar=Wd<620,m={l:nar?92:150,r:46,t:6,b:22},iw=Wd-m.l-m.r,ih=H-m.t-m.b,bh=ih/rs.length;
+const mx=Math.max(20,...rs.map(r=>Math.max(r.t4[ar],r.t5[ar],(ar===0?CT[iso(r.code)]?.t:ar===1?CT[iso(r.code)]?.u:CT[iso(r.code)]?.r)||0)))*1.08,x=v=>m.l+v/mx*iw;let g='';
+for(let t=0;t<=mx;t+=mx>60?20:10)g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${m.t}" y2="${m.t+ih}" stroke="var(--line)"/><text x="${x(t)}" y="${H-6}" font-size="11" text-anchor="middle" fill="var(--soft)">${t}%</text>`;
+rs.forEach((r,i)=>{const y0=m.t+i*bh,h=Math.min(10,bh*.32);g+=`<text x="${m.l-8}" y="${y0+bh/2+4}" font-size="12" text-anchor="end" fill="var(--ink)">${esc(lab(r))}</text>`;
+g+=`<rect x="${m.l}" y="${y0+bh/2-h-1}" width="${Math.max(1.5,x(r.t4[ar])-m.l)}" height="${h}" rx="2" fill="var(--tl)"><title>${esc(lab(r))} Tier 4: ${r.t4[ar]}%</title></rect><text x="${Math.max(x(r.t4[ar]),m.l+1.5)+4}" y="${y0+bh/2-2}" font-size="10" fill="var(--soft)">${r.t4[ar]}</text>`;
+g+=`<rect x="${m.l}" y="${y0+bh/2+1}" width="${Math.max(1.5,x(r.t5[ar])-m.l)}" height="${h}" rx="2" fill="var(--teal)"><title>${esc(lab(r))} Tier 5: ${r.t5[ar]}%</title></rect><text x="${Math.max(x(r.t5[ar]),m.l+1.5)+4}" y="${y0+bh/2+h}" font-size="10" fill="var(--soft)">${r.t5[ar]}</text>`;
+const c=CT[iso(r.code)],cv=c?(ar===0?c.t:ar===1?c.u:c.r):null;if(cv!=null)g+=`<circle cx="${x(cv)}" cy="${y0+bh/2}" r="5" fill="none" stroke="var(--or)" stroke-width="2"><title>${esc(r.name)} clean fuels ${cv}% (WDI ${c.y})</title></circle>`});
+s5.innerHTML=g;
+const TC=['var(--or)','#d9a184','var(--un)','var(--po)','var(--tl)','var(--teal)'];
+$('#mtfT').innerHTML=rs.map(r=>{const t=[0,1,2,3,4,5].map(j=>r['t'+j][ar]||0),s=t.reduce((a,b)=>a+b,0)||1;const c=CT[iso(r.code)],cv=c?(ar===0?c.t:ar===1?c.u:c.r):null;
+return `<tr><td><b>${esc(r.name)}</b> (${r.year})</td><td><div style="display:flex;height:14px;border-radius:7px;overflow:hidden;min-width:140px">${t.map((v,j)=>`<i title="Tier ${j}: ${v}%" style="width:${v/s*100}%;background:${TC[j]}"></i>`).join('')}</div></td><td class="n">${t[4]}%</td><td class="n">${t[5]}%</td><td class="n"><b>${(t[4]+t[5]).toFixed(1)}%</b></td><td class="n">${cv??'–'}${cv!=null?'%':''}</td></tr>`}).join('')};
+if(M.length){obs(s5,d5);$('#mtfA').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('#mtfA').children)x.setAttribute('aria-pressed',x===b);ar=+b.dataset.v;d5()}}
+const rw=M.filter(r=>r.name==='Rwanda').sort((a,b)=>a.year-b.year);
+$('#mtfsrc').textContent=`Source: ESMAP Multi-Tier Framework household surveys (mtfenergyaccess.esmap.org), aggregate cooking tier, share of households. Each country was surveyed once, between 2016 and 2022, so these are snapshots, not trends. ${rw.length>1?`Rwanda is the only SSA country surveyed twice: Tier 5 went from ${rw[0].t5[0]}% (${rw[0].year}) to ${rw.at(-1).t5[0]}% (${rw.at(-1).year}). `:''}The orange ring is the WDI clean fuel rate for the latest year, so the gap between ring and bars shows how many "clean" cooks fall short of Tier 4.`;
+// country fuel mix
+const FC=FU?.ctry||{};const opts=D.rows.filter(r=>FC[r.iso]).map(r=>`<option value="${r.iso}">${esc(r.name)}</option>`).join('');
+const fs=$('#fsel');fs.innerHTML=opts;fs.value=FC.KEN?'KEN':fs.value;
+const dmx=()=>{const c=FC[fs.value];if(!c){$('#fmix').innerHTML='<p class="small">Fuel breakdown loads with the next weekly refresh.</p>';return}
+$('#fmix').innerHTML=[['T','All'],['U','Urban'],['R','Rural']].map(([a,l])=>{const v=c[a]||{};return `<div style="display:grid;grid-template-columns:4.5em minmax(0,1fr);gap:8px;align-items:center;margin:8px 0;font-size:14px"><span>${l}</span><div style="display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--line)">${Object.keys(FN).map(f=>v[f]?`<i title="${FN[f][0]}: ${v[f]}%" style="width:${v[f]}%;background:${FN[f][1]}"></i>`:'').join('')}</div></div>`}).join('')+
+`<div class="legend">${Object.keys(FN).map(f=>`<span><i style="background:${FN[f][1]}"></i>${FN[f][0].replace(' (LPG, biogas, natural gas)','')} ${c.T?.[f]??0}%</span>`).join('')}</div>`};
+fs.onchange=dmx;dmx();
+$('#fmixsrc').textContent=FU?`Source: WHO Global Health Observatory, share of population by main cooking fuel, ${FU.year}. Percentages are for "All"; hover a bar for urban or rural values.`:'';
+// finance
+const fw=(C.finWb||[]).map(r=>['World Bank',r[1],r[2],r[3],r[4]]),fa=(C.finAf||[]).map(r=>['AfDB',r[1],r[2],r[3],r[4]]),fr=fw.concat(fa).sort((a,b)=>b[4]-a[4]);
+$('#cfT').innerHTML=fr.length?fr.map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span></td><td>${r[3]}</td><td class="n">${(+r[4]).toLocaleString()}</td></tr>`).join(''):'<tr><td colspan="4" class="small">Project list loads with the next weekly refresh.</td></tr>';
+$('#cfP').textContent=fr.length?`${fw.length} World Bank and ${fa.length} AfDB projects since 2015 mention clean cooking, worth ${fm(fr.reduce((a,r)=>a+r[4],0))} in total. No World Bank energy project in the region has cooking in its title.`:'';
+const nS=new Set(M.map(r=>r.name)).size;
+$('#ckgap').textContent=` Tier 4 and Tier 5 data exist for only ${nS} of 48 SSA countries, from one survey each (two for Rwanda), the newest from ${Math.max(...M.map(r=>r.year))}. There is no regional Tier 4 or Tier 5 time series, so the tracker cannot say whether high-tier cooking is rising across the region. Fuel-type data are modelled by WHO and lag by a year or more. Clean cooking spending is not separated in either bank's data. Asks: fund MTF resurveys in M300 compact countries, and require banks to report cooking spend and the tier of cooking solutions they fund.`;
+}
 function render(D){
 const A=D.acc,Y=A.years,L=Y.length-1;
 $('#upd').textContent=D.meta?.run||'';
@@ -230,6 +317,9 @@ $('#mf').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x
 const sc=P.reduce((a,r)=>a+r[2],0),st=P.reduce((a,r)=>a+r[3],0);$('#mtsrc').textContent=`Source: Mission 300 Progress Portal, "Progress by Access Projects". Targets cover active, committed operations: ${mm(st)} in total, against ${mm(sc)} connected in this list. IFC and MIGA are one combined line, and the portal notes their coverage may overlap with World Bank operations.`;
 $('#ctiles').innerHTML=D.rows.map(r=>{const c=comp[r.name];return `<div class="${c&&c.includes('*')?'b':''}" title="${esc(r.name)}${c?': compact '+esc(c.replace('*','')):': no compact'}" style="background:${c?'var(--teal)':'var(--line)'};color:${c?'#fff':'var(--soft)'}">${r.iso}</div>`}).join('');
 $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Saharan countries. Source: Mission 300 National Energy Compacts page, read ${W.asof}.`;
+
+// clean cooking
+renderCook(D);
 // tables
 $('#fos').innerHTML=D.fossil.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span></td><td>${r[3]}</td><td class="n fo">${(+r[4]).toLocaleString()}</td><td>${esc(r[5])}</td></tr>`).join('');
 $('#accp').innerHTML=D.accp.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span></td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]==null?'n/a':r[5]}</td></tr>`).join('');
@@ -249,7 +339,7 @@ const G=D.gaps||{},cov=D.wb.coverage||{},cy=Object.keys(cov).sort().at(-1);
 const gp=(t,b)=>`<div class="gap"><b>${t}</b>${b}</div>`;
 $('#gapbox').innerHTML='<div>'+gp(`${G.genericPct}% of AfDB energy money is coded as generic "energy policy"`,'AfDB IATI records put most energy activities under one catch-all code (23111), so technology can only be found from titles and documents.')+gp(`${G.mismatch} hydro or geothermal projects carry fossil-power codes`,'AfDB IATI uses non-renewable power codes (23310/23320) on these renewable projects. Code-only analysis would misreport them as fossil.')+gp(`Only ${G.spentPct}% of AfDB commitments show disbursements`,`Of ${fm(G.total)} committed, ${fm(G.spent)} is reported as spent; ${G.noSpendPct}% of activities report no disbursement at all.`)+'</div><div>'+gp(`World Bank sector coding is ${cov[cy]}% complete for ${cy}`,`Recent World Bank projects often lack sector shares in the public API, so the finance series stops at ${D.wb.last} until coding catches up.`)+gp('IFC, MIGA and OECD CRS are not yet included','IFC and MIGA use separate disclosure portals and appear only as one combined line in the Mission 300 portal.')+gp('Connection quality is not reported by the World Bank','AfDB publishes on-grid and off-grid splits; the World Bank Group portal does not, and neither reports service tier.')+'</div>';
 // status
-const NM={wdi:'World Bank access data (WDI)',wbProjects:'World Bank projects',afdbIati:'AfDB projects (IATI)',climateWatch:'NDCs (Climate Watch)',afdbM300:'AfDB Mission 300 tracker',wbgM300:'World Bank Mission 300 portal'};
+const NM={wdi:'World Bank access data (WDI)',cookWdi:'Clean cooking urban/rural (WDI)',whoFuels:'Cooking fuels by type (WHO)',mtfCooking:'Cooking tiers (ESMAP MTF surveys)',cookFinance:'Clean cooking projects (World Bank)',wbProjects:'World Bank projects',afdbIati:'AfDB projects (IATI)',climateWatch:'NDCs (Climate Watch)',afdbM300:'AfDB Mission 300 tracker',wbgM300:'World Bank Mission 300 portal'};
 $('#status').innerHTML=Object.entries(NM).map(([k,n])=>{const m=D.meta?.[k]||{};return `<tr><td>${n}</td><td>${esc(m.updated||'–')}</td><td style="color:${m.ok===false?'var(--or2)':'inherit'}">${m.ok===false?'Last try failed ('+esc(m.tried)+'); showing last good data':'OK'}</td></tr>`}).join('');
 }
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$('#h1').textContent='Data could not be loaded. Please refresh the page.'});

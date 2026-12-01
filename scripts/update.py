@@ -3,7 +3,8 @@
 Pulls public data and rewrites data.json. If a source fails, the previous
 values for that source are kept and the failure is recorded in meta.
 Sources: World Bank WDI API, World Bank Projects API, AfDB IATI data (d-portal),
-Climate Watch NDC API, AfDB Mission 300 tracker (MapAfrica JSON) and the
+Climate Watch NDC API, WHO Global Health Observatory (cooking fuels),
+ESMAP Multi-Tier Framework surveys (cooking tiers), AfDB Mission 300 tracker (MapAfrica JSON) and the
 World Bank Group Mission 300 Progress Portal (Power BI, read with Playwright).
 """
 import json, re, sys, datetime, traceback, pathlib
@@ -141,6 +142,7 @@ def afdb_iati():
         yy = years.setdefault(str(y), [0.0]*7)
         yy[k] += com; yy[6] += sp
         if ACC.search(t): yy[5] += com; accp.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(com), round(sp)])
+        if COOK_RE.search(t): COOK_AF.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(com), round(sp)])
         if k == 1: fossil.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(com), "Fossil (title screen)"])
         ctry[cc] = ctry.get(cc, 0) + com
         tot += com; spent += sp; n += 1
@@ -150,6 +152,75 @@ def afdb_iati():
     years = {y: [round(v) for v in vals] for y, vals in sorted(years.items())}
     gaps = dict(genericPct=round(100*gen/tot) if tot else None, mismatch=mism, spentPct=round(100*spent/tot) if tot else None, noSpendPct=round(100*nos/n) if n else None, total=round(tot), spent=round(spent))
     return dict(years=years, ctry={k: round(v) for k, v in ctry.items()}), fossil, accp, gaps
+
+
+# ---------------- Clean cooking (granular) ----------------
+SSA3 = [c[0] for c in SSA]
+COOK_AF = []  # filled by afdb_iati(): AfDB energy items whose title mentions cooking
+COOK_RE = re.compile(r"cook|stove|\bLPG\b|biogas|e-?cooking|fuelwood|charcoal", re.I)
+
+def cook_wdi():
+    codes = ";".join(SSA3 + ["SSF"])
+    out = {}
+    for k, ind in [("t", "EG.CFT.ACCS.ZS"), ("u", "EG.CFT.ACCS.UR.ZS"), ("r", "EG.CFT.ACCS.RU.ZS")]:
+        j = get(f"https://api.worldbank.org/v2/country/{codes}/indicator/{ind}?format=json&date=2015:2035&per_page=20000").json()
+        for x in j[1] or []:
+            if x["value"] is not None:
+                out.setdefault(k, {}).setdefault(x["countryiso3code"], {})[int(x["date"])] = x["value"]
+    years = sorted(y for y in out["t"]["SSF"] if all(y in out[k].get("SSF", {}) for k in "tur"))
+    trend = dict(years=years, **{k: [round(out[k]["SSF"][y], 1) for y in years] for k in "tur"})
+    ctry = {}
+    for i3 in SSA3:
+        t = out["t"].get(i3, {})
+        if not t: continue
+        y = max(t)
+        ctry[i3] = dict(y=y, t=round(t[y]), u=round(out["u"].get(i3, {}).get(y, 0)) if out["u"].get(i3, {}).get(y) is not None else None,
+                        r=round(out["r"].get(i3, {}).get(y, 0)) if out["r"].get(i3, {}).get(y) is not None else None)
+    return trend, ctry
+
+FUEL = {"CHARCOAL": "ch", "ELECTRICITY": "el", "KEROSENE": "ke", "GAS": "gas", "BIOMASS": "bio", "COAL": "coal"}
+def who_fuels():
+    base = "https://ghoapi.azureedge.net/api/"
+    mil = get(base + "PHE_HHAIR_POP_CATEGORY_FUELS", params={"$filter": "TimeDim ge 2015 and Dim1 eq 'RESIDENCEAREATYPE_TOTL'"}).json()["value"]
+    trend = {}
+    for x in mil:
+        if x["SpatialDim"] not in SSA3 or x.get("NumericValue") is None: continue
+        f = FUEL.get(x["Dim2"].split("_")[-1])
+        if f: d = trend.setdefault(x["TimeDim"], {}); d[f] = d.get(f, 0) + x["NumericValue"]
+    years = sorted(trend)
+    ly = years[-1]
+    series = {f: [round(trend[y].get(f, 0), 1) for y in years] for f in FUEL.values()}
+    pct = get(base + "PHE_HHAIR_PROP_POP_CATEGORY_FUELS", params={"$filter": f"TimeDim eq {ly}"}).json()["value"]
+    ct = {}
+    for x in pct:
+        if x["SpatialDim"] not in SSA3 or x.get("NumericValue") is None: continue
+        a = x["Dim1"].split("_")[-1][0]; f = FUEL.get(x["Dim2"].split("_")[-1])
+        if f: ct.setdefault(x["SpatialDim"], {}).setdefault(a, {})[f] = round(x["NumericValue"], 1)
+    return dict(years=years, series=series, year=ly, ctry=ct)
+
+MTF = [("BDI","Burundi",2021),("ETH","Ethiopia",2017),("KEN","Kenya",2018),("LBR","Liberia",2017),("MGD","Madagascar",2019),("NER","Niger",2018),
+       ("NGA","Nigeria",2018),("RWA","Rwanda",2016),("RWA2","Rwanda",2022),("STP","São Tomé and Príncipe",2018),("UGA","Uganda",2018),("ZMB","Zambia",2018)]
+def mtf_cooking():
+    res = []
+    for code, name, yr in MTF:
+        j = get(f"https://mtfenergyaccess.esmap.org/api/country/{code}/cs_aggr_tier").json()
+        r = dict(code=code, name=name, year=yr)
+        for d in j["datasets"]:
+            r[d["label"].replace("Tier ", "t")] = [None if v is None else round(float(v), 1) for v in d["data"]]
+        res.append(r)
+    return res
+
+def cook_finance():
+    fl = "id,project_name,countryshortname,regionname,boardapprovaldate,totalcommamt,status"
+    seen = {}
+    for q in ["clean cooking", "cookstoves", "cookstove", "LPG cooking", "e-cooking"]:
+        j = get("https://search.worldbank.org/api/v2/projects", params=dict(format="json", rows=500, qterm=q, fl=fl)).json()
+        for p in (j.get("projects") or {}).values():
+            if not isinstance(p, dict) or "Africa" not in str(p.get("regionname")): continue
+            y = (p.get("boardapprovaldate") or "")[:4]
+            if y < "2015" or p.get("status") == "Dropped": continue
+            seen[p["id"]] = [p["id"], p["project_name"].strip(), p.get("countryshortname"), int(y), round(num(p.get("totalcommamt"))/1e6), p.get("status")]
+    return sorted(seen.values(), key=lambda r: -r[4])
 
 # ---------------- Climate Watch NDCs ----------------
 def climatewatch():
@@ -297,6 +368,17 @@ def main():
     if af: D["af"], D["_afFossil"], D["_afAcc"], D["gaps"] = af
     cw = run("climateWatch", climatewatch)
     if cw: D["ndc"] = cw
+    ck = D.setdefault("cook", {})
+    cw_ = run("cookWdi", cook_wdi)
+    if cw_: ck["trend"], ck["ctry"] = cw_
+    wf = run("whoFuels", who_fuels)
+    if wf: ck["fuels"] = wf
+    mt = run("mtfCooking", mtf_cooking)
+    if mt: ck["mtf"] = mt
+    cf = run("cookFinance", cook_finance)
+    if cf is not None:
+        ck["finWb"] = cf
+        if af: ck["finAf"] = COOK_AF
     am = run("afdbM300", afdb_m300)
     if am: D.setdefault("m300", {})["afdb"] = am
     wm = run("wbgM300", wbg_m300)
