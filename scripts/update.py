@@ -29,8 +29,8 @@ def norm(n):
     n = n.strip()
     return ALIASES.get(n, n)
 
-def get(url, **kw):
-    r = requests.get(url, headers=UA, timeout=90, **kw)
+def get(url, timeout=90, **kw):
+    r = requests.get(url, headers=UA, timeout=timeout, **kw)
     r.raise_for_status()
     return r
 
@@ -125,7 +125,7 @@ def af_cls(t):
 
 I2N = {c[1]: c[2] for c in SSA}
 def afdb_iati():
-    j = get("https://d-portal.org/q.json", params={"from": "act,sector", "limit": "-1", "select": "aid,title,day_start,commitment,spend,sector_code,sector_percent", "reporting_ref": "XM-DAC-46002"}).json()
+    j = get("https://d-portal.iatistandard.org/q.json", timeout=600, params={"from": "act,sector", "limit": "-1", "select": "aid,title,day_start,commitment,spend,sector_code,sector_percent", "reporting_ref": "XM-DAC-46002"}).json()
     rows = [x for x in j["rows"] if re.match(r"^(23|3226)", str(x["sector_code"])) and (x["day_start"] or 0) >= 16436]
     years, ctry, fossil, accp = {}, {}, [], []
     tot = gen = spent = nos = mism = n = 0
