@@ -58,6 +58,12 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 @media(min-width:900px){nav.scroll{position:sticky;top:0}}html{scroll-padding-top:64px}
 @media(max-width:900px){.g2,.g73{grid-template-columns:minmax(0,1fr)}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.bars .r{grid-template-columns:7em minmax(0,1fr) 4em}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;font-weight:600}.stack td:empty{display:none}}
+.grade{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;border-radius:7px;font:700 15px Montserrat,sans-serif;color:#fff}
+.gA{background:var(--teal)}.gB{background:var(--tl);color:#0e2a36}.gC{background:var(--po);color:#0e2a36}.gD{background:#d9a184;color:#0e2a36}.gE{background:var(--or)}
+#sct tbody tr{cursor:pointer}#sct tbody tr:hover,#sct tbody tr[aria-selected=true]{background:var(--panel)}
+.ind{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.ind i{width:14px;height:14px;border-radius:50%;margin-top:3px}.ind small{display:block;color:var(--soft)}
+@media print{body *{visibility:hidden}#scard,#scard *{visibility:visible}#scard{position:absolute;left:0;top:0;width:100%;border:0}#scard .noprint{display:none}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(' ↕','')||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -68,7 +74,7 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p id="lead"></p>
 <div class="kpis" id="kpis"></div>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#access">Access</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#cooking">Clean cooking</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#ndc">NDCs</a><a href="#gaps">Data gaps</a><a href="#sources">Sources and status</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#access">Access</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#cooking">Clean cooking</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#scorecards">Scorecards</a><a href="#ndc">NDCs</a><a href="#gaps">Data gaps</a><a href="#sources">Sources and status</a></nav>
 
 <section class="band" id="access"><div class="wrap">
 <h2 id="hAcc"></h2>
@@ -168,7 +174,20 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p class="small">Click a column to sort. WB: IBRD/IDA energy-sector shares by approval year; AfDB: IATI energy activities by start year. Multi-country projects are not allocated to countries. NDC conditional need is the economy-wide figure stated in the NDC (Climate Watch), not energy only.</p>
 </div></section>
 
-<section class="band" id="ndc"><div class="wrap">
+<section class="band" id="scorecards"><div class="wrap">
+<h2 id="hSc">Country scorecards: energy access and Mission 300</h2>
+<div class="gap" style="margin:0 0 16px"><b>Preview for discussion, not for publication</b>Draft method and weights, to be tested with ACCESS members. Finance indicators use project data not yet checked against bank documents. Each country is scored against the pace it needs to reach 2030, not only against other countries. Indicators with no data are left out and the score is scaled to the rest.</div>
+<div class="g73" style="align-items:start">
+<div class="card"><h3>League table, 48 Sub-Saharan countries</h3>
+<input type="search" id="sq" placeholder="Search a country" aria-label="Search a country in the scorecards">
+<div class="scroll" style="max-height:640px;overflow-y:auto"><table class="stack" id="sct"><thead><tr><th class="n">#</th><th><button data-k="name">Country</button></th><th>Grade</th><th class="n"><button data-k="score">Score</button></th><th class="n"><button data-k="p0">Power</button></th><th class="n"><button data-k="p1">Cooking</button></th><th class="n"><button data-k="p2">M300</button></th><th class="n"><button data-k="p3">Finance</button></th></tr></thead><tbody id="scb"></tbody></table></div>
+<p class="small">Power = electricity access, M300 = Mission 300, Finance = finance and NDC. Columns show the share of available points earned. Click a country to open its scorecard.</p></div>
+<div class="card" id="scard"></div>
+</div>
+<div class="legend" style="margin-top:12px"><span><i style="background:var(--teal)"></i>On track</span><span><i style="background:#e0a33a"></i>Partly on track</span><span><i style="background:var(--or)"></i>Off track</span><span><i style="background:var(--line)"></i>No data</span><span>Grades: A 80+ · B 65–79 · C 50–64 · D 35–49 · E below 35</span></div>
+</div></section>
+
+<section class="band alt" id="ndc"><div class="wrap">
 <h2><span id="n3"></span> of 54 African countries have submitted a 2025 NDC; <span id="nb"></span> have filed a first transparency report</h2>
 <div class="g73">
 <div class="card"><div class="tiles" id="tiles"></div>
@@ -178,12 +197,12 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p>The next step is reading each new NDC for its electricity access, clean cooking and renewable targets, and linking them to the projects above.</p></div>
 </div></div></section>
 
-<section class="band alt" id="gaps"><div class="wrap">
+<section class="band" id="gaps"><div class="wrap">
 <h2>What we could not see: data gaps that are themselves an accountability finding</h2>
 <div class="g2" id="gapbox"></div>
 </div></section>
 
-<section class="band" id="sources"><div class="wrap">
+<section class="band alt" id="sources"><div class="wrap">
 <h2>Sources, method and data status</h2>
 <div class="g2"><div>
 <h3>Data status</h3><div class="scroll"><table><thead><tr><th>Source</th><th>Last refreshed</th><th>Status</th></tr></thead><tbody id="status"></tbody></table></div>
@@ -207,6 +226,54 @@ const bar=(l,v,max,c,lab)=>`<div class="r"><span>${l}</span><div class="t"><i st
 const vp=st=>st==='confirmed'?'<span class="pill vC">Confirmed</span>':st==='checked'?'<span class="pill vK">Checked</span>':'<span class="pill vU">Unverified</span>';
 const kpi=(b,s,w,m)=>`<div class="kpi${w?' w':''}${m?' m':''}"><b>${b}</b><small>${s}</small></div>`;
 const RO=[];const obs=(el,fn)=>{const o=new ResizeObserver(fn);o.observe(el);RO.push(o)};
+function renderScore(D){
+const comp=D.m300?.wbg?.compacts||{},P=D.m300?.wbg?.projects||[],CT=D.cook?.ctry||{},CF=D.ctryFin||{},MT={};
+for(const r of (D.cook?.mtf||[])){const k=r.code==='MGD'?'MDG':r.code.slice(0,3);if(!MT[k]||MT[k].year<r.year)MT[k]=r}
+const cl=v=>Math.max(0,Math.min(1,v));const nu=r=>r.a24!=null&&r.a24>=95&&!comp[r.name];
+const pace=(a0,a1,y1,tgt=100)=>{if(a0==null||a1==null||!y1||y1<=2015)return null;if(a0>=99)return{v:1,t:'Universal access reached'};const need=(tgt-a0)/15,act=(a1-a0)/(y1-2015);return{v:cl(act/need),t:`${act>=0?'+':''}${act.toFixed(1)} pts a year since 2015; ${need.toFixed(1)} needed for 2030`}};
+const fpp={};for(const r of D.rows){const f=CF[r.name],no=r.pop&&r.a24!=null?r.pop*(100-r.a24)/100:null;if(f&&no&&r.a24<99)fpp[r.iso]=f[0]*1e6/no}
+const fv=Object.values(fpp).sort((a,b)=>a-b),prk=x=>fv.length>1?fv.filter(v=>v<x).length/(fv.length-1):null;
+const IND=[
+[0,'Electricity access rate',10,r=>r.a24==null?null:{v:r.a24/100,t:`${r.a24}% of people (${r.aY})`}],
+[0,'Electricity access pace vs 2030',15,r=>pace(r.a15,r.a24,r.aY)],
+[0,'Rural access vs urban',5,r=>r.r24==null||!r.u24?null:{v:cl(r.r24/r.u24),t:`Rural ${r.r24}% vs urban ${r.u24}%`}],
+[1,'Clean cooking rate',8,r=>r.c24==null?null:{v:r.c24/100,t:`${r.c24}% of people (${CT[r.iso]?.y||r.aY})`}],
+[1,'Clean cooking pace vs 2030',8,r=>pace(r.c15,r.c24,CT[r.iso]?.y||r.aY)],
+[1,'Tier 4 or 5 cooking (MTF survey)',4,r=>{const m=MT[r.iso];if(!m)return null;const x=(m.t4[0]||0)+(m.t5[0]||0);return{v:cl(x/25),t:`${x.toFixed(1)}% of households (${m.year} survey); full marks at 25%`}}],
+[2,'National Energy Compact published',5,r=>nu(r)?null:({v:comp[r.name]?1:0,t:comp[r.name]?`Yes, ${comp[r.name].replace('*','')}`:'No compact yet'})],
+[2,'Compact progress report published',5,r=>nu(r)?null:({v:comp[r.name]?.includes('*')?1:0,t:comp[r.name]?.includes('*')?'Yes':'Not yet'})],
+[2,'World Bank Mission 300: connected vs target',15,r=>{const ps=P.filter(p=>p[0]===r.name);if(!ps.length)return null;const c=ps.reduce((a,p)=>a+p[2],0),t=ps.reduce((a,p)=>a+p[3],0);return t?{v:cl(c/t),t:`${fmtN(c)} of ${fmtN(t)} people targeted, ${ps.length} project${ps.length>1?'s':''}`}:null}],
+[2,'AfDB Mission 300 delivery',5,r=>null],
+[3,'Energy finance per person without power',8,r=>fpp[r.iso]==null?null:{v:prk(fpp[r.iso]),t:`$${Math.round(fpp[r.iso])} per person without electricity, World Bank + AfDB since 2015 (unverified)`}],
+[3,'Share of energy finance reaching access',7,r=>{const f=CF[r.name];return f&&f[0]?{v:cl(f[1]/f[0]/0.6),t:`${Math.round(f[1]/f[0]*100)}% of $${f[0].toLocaleString()} m (unverified); full marks at 60%`}:null}],
+[3,'NDC: new round submitted, finance need costed',5,r=>{const n=D.ndc?.[r.iso]||{};const a=String(n.ndc||'').startsWith('2025')?.5:0,b=n.cn?.5:0;return{v:a+b,t:`${a?'2025 NDC submitted':'No 2025 NDC yet'}; ${b?'conditional finance need $'+n.cn+' bn':'finance need not costed'}`}}]];
+const PN=['Electricity','Clean cooking','Mission 300','Finance and NDC'];
+const ASK=['Speed up electrification: the current pace will not reach universal access by 2030.','Speed up electrification: the current pace will not reach universal access by 2030.','Target rural households: the rural gap is wide.','Put clean cooking in the national energy plan with a budget line.','Scale up clean cooking: progress is far below the pace needed.','Raise cooking quality: few households reach Tier 4 or 5. Fund a new MTF survey to track progress.','Publish a National Energy Compact under Mission 300.','Publish a compact progress report.','Ask the World Bank to explain slow delivery on its Mission 300 projects here.','Ask AfDB to publish country-level Mission 300 results.','Press lenders to raise energy finance for people still without power.','Press lenders to direct more energy finance to access.','Submit a 2025 NDC with a costed energy access finance need.'];
+const S=D.rows.map(r=>{const res=IND.map(d=>d[3](r));let e=0,m=0;const pe=[0,0,0,0],pm=[0,0,0,0];res.forEach((x,i)=>{if(x&&x.v!=null){const w=IND[i][2];e+=x.v*w;m+=w;pe[IND[i][0]]+=x.v*w;pm[IND[i][0]]+=w}});
+const score=m?Math.round(e/m*100):null;return{...r,res,score,pe,pm,p0:pm[0]?pe[0]/pm[0]:-1,p1:pm[1]?pe[1]/pm[1]:-1,p2:pm[2]?pe[2]/pm[2]:-1,p3:pm[3]?pe[3]/pm[3]:-1}});
+const gr=s=>s==null?'–':s>=80?'A':s>=65?'B':s>=50?'C':s>=35?'D':'E';
+const lc=v=>v==null?'var(--line)':v>=.66?'var(--teal)':v>=.33?'#e0a33a':'var(--or)';
+const rk=S.slice().sort((a,b)=>(b.score??-1)-(a.score??-1));rk.forEach((r,i)=>r.rank=i+1);
+const cnt={};rk.forEach(r=>cnt[gr(r.score)]=(cnt[gr(r.score)]||0)+1);
+$('#hSc').textContent=`Only ${(cnt.A||0)+(cnt.B||0)} of 48 countries score A or B on energy access and Mission 300; ${(cnt.D||0)+(cnt.E||0)} score D or E`;
+let sk='score',dir=-1,sel=rk[0]?.iso;
+const pc=v=>v<0?'–':Math.round(v*100)+'%';
+const tb=()=>{const q=$('#sq').value.toLowerCase();const rs=S.filter(r=>r.name.toLowerCase().includes(q)).sort((a,b)=>{const x=a[sk]??-1,y=b[sk]??-1;return typeof x==='string'?dir*x.localeCompare(y):dir*(x-y)});
+$('#scb').innerHTML=rs.map(r=>`<tr data-i="${r.iso}" aria-selected="${r.iso===sel}" tabindex="0"><td class="n">${r.rank}</td><td><b>${esc(r.name)}</b></td><td><span class="grade g${gr(r.score)}">${gr(r.score)}</span></td><td class="n"><b>${r.score??'–'}</b></td><td class="n">${pc(r.p0)}</td><td class="n">${pc(r.p1)}</td><td class="n">${pc(r.p2)}</td><td class="n">${pc(r.p3)}</td></tr>`).join('')};
+const card=()=>{const r=S.find(x=>x.iso===sel);if(!r)return;const noE=r.pop&&r.a24!=null?r.pop*(100-r.a24)/100:null,noC=r.pop&&r.c24!=null?r.pop*(100-r.c24)/100:null;
+const weak=r.res.map((x,i)=>[x,i]).filter(([x])=>x&&x.v!=null&&x.v<.5).sort((a,b)=>(1-b[0].v)*IND[b[1]][2]-(1-a[0].v)*IND[a[1]][2]);const asks=[...new Set(weak.map(([,i])=>ASK[i]))].slice(0,3);
+$('#scard').innerHTML=`<div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap"><span class="grade g${gr(r.score)}" style="min-width:56px;height:56px;font-size:30px;border-radius:12px">${gr(r.score)}</span><div><h3 style="margin:0;font-size:22px">${esc(r.name)}</h3><div class="small">Score ${r.score??'–'} of 100 · rank ${r.rank} of 48 · ACCESS scorecard preview, ${esc(D.meta?.run||'')}</div></div>
+<button class="noprint" onclick="window.print()" style="margin-left:auto;font:600 14px Inter;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);cursor:pointer">Print or save as PDF</button></div>
+<div class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0 6px;color:var(--ink)">${kpi(noE!=null?mm(noE):'–','people without electricity',0,1)}${kpi(noC!=null?mm(noC):'–','people without clean cooking',0,1)}${kpi(comp[r.name]?'Yes':'No','Mission 300 compact',0,1)}</div>
+${PN.map((pn,pi)=>`<h3 style="margin:14px 0 2px;font-size:15px">${pn} <span class="small">${r.pm[pi]?Math.round(r.pe[pi]*10)/10+' of '+r.pm[pi]+' points':'no data'}</span></h3>`+IND.map((d,i)=>d[0]!==pi?'':`<div class="ind"><i style="background:${lc(r.res[i]?.v)}"></i><span>${d[1]}<small>${esc(r.res[i]?.t||(d[0]===2&&nu(r)?'Not applicable: electricity access is near universal':'No data'))}</small></span><span class="small">${r.res[i]&&r.res[i].v!=null?(Math.round(r.res[i].v*d[2]*10)/10)+'/'+d[2]:'–'}</span></div>`).join('')).join('')}
+${asks.length?`<h3 style="margin:16px 0 4px;font-size:15px">Asks</h3><ul style="margin:0;padding-left:20px">${asks.map(a=>`<li>${a}</li>`).join('')}</ul>`:''}
+<p class="small" style="margin-top:12px">Sources: World Bank WDI, WHO, ESMAP MTF, Mission 300 Progress Portal and compacts page, World Bank Projects API, AfDB IATI, Climate Watch. Draft method for discussion; finance data not yet verified.</p>`};
+$('#scb').onclick=e=>{const tr=e.target.closest('tr');if(!tr)return;sel=tr.dataset.i;tb();card();if(innerWidth<900)$('#scard').scrollIntoView({behavior:'smooth'})};
+$('#scb').onkeydown=e=>{if(e.key==='Enter'){const tr=e.target.closest('tr');if(tr){sel=tr.dataset.i;tb();card()}}};
+$('#sct thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;dir=sk===k?-dir:(k==='name'?1:-1);sk=k;tb()};
+$('#sq').oninput=tb;tb();card();
+}
+const fmtN=x=>x>=1e6?(x/1e6).toFixed(1)+' m':x>=1e3?Math.round(x/1e3)+'k':String(x);
 function renderCook(D){
 const C=D.cook||{},T=C.trend,FU=C.fuels,M=C.mtf||[],CT=C.ctry||{},A=D.acc,L=A.years.length-1;
 const FN={bio:['Wood and other biomass','var(--or)'],ch:['Charcoal','#8f4424'],ke:['Kerosene','#d9a184'],coal:['Coal','var(--un)'],gas:['Gas (LPG, biogas, natural gas)','var(--teal)'],el:['Electricity','var(--gr)']};
@@ -325,6 +392,7 @@ $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Sahar
 
 // clean cooking
 renderCook(D);
+renderScore(D);
 // tables
 $('#fos').innerHTML=D.fossil.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span> ${vp(r[6])}</td><td>${r[3]}</td><td class="n fo">${(+r[4]).toLocaleString()}</td><td>${esc(r[5])}</td></tr>`).join('');
 $('#accp').innerHTML=D.accp.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span> ${vp(r[6])}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]==null?'n/a':r[5]}</td></tr>`).join('');
