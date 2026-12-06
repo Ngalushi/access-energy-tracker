@@ -381,6 +381,17 @@ def main():
         if af: ck["finAf"] = COOK_AF
     am = run("afdbM300", afdb_m300)
     if am: D.setdefault("m300", {})["afdb"] = am
+    # manual entry fallback: used when newer than the last automatic read
+    mf = ROOT / "manual" / "afdb_m300.json"
+    if mf.exists():
+        try:
+            man = {k: v for k, v in json.loads(mf.read_text()).items() if not k.startswith("_")}
+            cur = D.setdefault("m300", {}).get("afdb", {})
+            if man.get("asof", "") > cur.get("asof", ""):
+                D["m300"]["afdb"] = {**cur, **man, "manual": True}
+                meta["afdbM300"] = {**meta.get("afdbM300", {}), "manual": man["asof"]}
+        except Exception as e:
+            errors.append(f"afdbM300 manual file: {e}")
     wm = run("wbgM300", wbg_m300)
     if wm:
         old = D.setdefault("m300", {}).get("wbg", {})
