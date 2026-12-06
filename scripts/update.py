@@ -56,8 +56,11 @@ def wdi():
     for i3, *_ in SSA:
         a = out["EG.ELC.ACCS.ZS"].get(i3, {}); c = out["EG.CFT.ACCS.ZS"].get(i3, {})
         ly = max(a) if a else None; lc = max(c) if c else None
+        ru = out["EG.ELC.ACCS.RU.ZS"].get(i3, {}); ur = out["EG.ELC.ACCS.UR.ZS"].get(i3, {}); pp = out["SP.POP.TOTL"].get(i3, {})
         ctry[i3] = dict(a15=round(a.get(2015, 0), 1), aL=round(a[ly], 1) if ly else None, aY=ly,
-                        c15=round(c.get(2015, 0)), cL=round(c[lc]) if lc else None)
+                        c15=round(c.get(2015, 0)), cL=round(c[lc]) if lc else None,
+                        rL=round(ru[max(ru)], 1) if ru else None, uL=round(ur[max(ur)], 1) if ur else None,
+                        pop=pp[max(pp)] if pp else None)
     return acc, ctry
 
 # ---------------- Verification register ----------------
@@ -468,6 +471,15 @@ def main():
             tot = sum(r[5] for r in q) or 1
             V[bank] = dict(checked=round(100*sum(r[5] for r in q if r[12] != "unverified")/tot), confirmed=round(100*sum(r[5] for r in q if r[12] == "confirmed")/tot),
                            n=len(q), nChecked=sum(1 for r in q if r[12] != "unverified"), newThisWeek=sum(1 for r in q if r[13] == TODAY and r[12] == "unverified") if had else 0)
+        W2N = {c[3]: c[2] for c in SSA}
+        cf = {}
+        for r in rows_:
+            nm = W2N.get(r[3], norm(r[3] or ""))
+            if nm not in NAMES: continue
+            v = cf.setdefault(nm, [0.0, 0.0, 0.0])
+            v[0] += r[5]; v[1] += r[5] * r[11] / 100
+            if r[12] != "unverified": v[2] += r[5]
+        D["ctryFin"] = {k: [round(a), round(b), round(c)] for k, (a, b, c) in cf.items()}
         meta["verify"] = {"updated": TODAY, "ok": True}
         D["verify"] = dict(asof=TODAY, **{("wb" if k == "World Bank" else "af"): v for k, v in V.items()})
     # derived blocks
@@ -479,7 +491,7 @@ def main():
     ca = D.get("_ctryAcc", {}); wbc = D.get("wb", {}).get("ctry", {}); afc = D.get("af", {}).get("ctry", {}); nd = D.get("ndc", {})
     for i3, i2, nm, wbn in SSA:
         a = ca.get(i3, {}); n = nd.get(i3, {})
-        rows.append(dict(iso=i3, name=nm, a15=a.get("a15"), a24=a.get("aL"), aY=a.get("aY"), c15=a.get("c15"), c24=a.get("cL"),
+        rows.append(dict(iso=i3, name=nm, a15=a.get("a15"), a24=a.get("aL"), aY=a.get("aY"), c15=a.get("c15"), c24=a.get("cL"), r24=a.get("rL"), u24=a.get("uL"), pop=a.get("pop"),
                          wb=wbc.get(nm, 0) or wbc.get(norm(wbn), 0), af=afc.get(i2, 0), ndc=n.get("ndc", ""), btr=n.get("btr", False), cn=n.get("cn"), cp=comp.get(nm, "")))
     D["rows"] = rows
     D["tiles"] = [[c, nd.get(c, {}).get("ndc", ""), nd.get(c, {}).get("btr", False)] for c in sorted(AF54)]
