@@ -64,6 +64,8 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 .ind{display:grid;grid-template-columns:14px minmax(0,1fr) auto;gap:10px;align-items:start;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
 .ind i{width:14px;height:14px;border-radius:50%;margin-top:3px}.ind small{display:block;color:var(--soft)}
 @media print{body *{visibility:hidden}#scard,#scard *{visibility:visible}#scard{position:absolute;left:0;top:0;width:100%;border:0}#scard .noprint{display:none}}
+.tiles div[data-tip]{cursor:default}.tiles div[data-tip]:hover::before,.tiles div[data-tip]:focus::before{content:attr(data-tip);position:absolute;bottom:calc(100% + 6px);left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:500 13px/1.3 Inter,sans-serif;padding:6px 10px;border-radius:7px;white-space:nowrap;z-index:20;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tiles div[data-tip]:focus{outline:3px solid var(--or2);outline-offset:1px}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent.replace(' ↕','')||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -387,7 +389,7 @@ let mf='all';const fmt=x=>x>=1e6?(x/1e6).toFixed(1)+' m':x>=1e3?Math.round(x/1e3
 const dm=()=>{const rs=P.filter(r=>mf==='all'||(mf==='zero'?r[2]===0:r[3]>=2e6)).sort((a,b)=>b[3]-a[3]);$('#mt').innerHTML=rs.map(r=>{const p=r[3]?Math.min(100,r[2]/r[3]*100):0;return `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td><td class="n">${fmt(r[2])}</td><td class="n">${fmt(r[3])}</td><td><div style="height:12px;background:var(--line);border-radius:6px;overflow:hidden;min-width:80px"><i style="display:block;height:100%;width:${p}%;background:${r[2]>=r[3]?'var(--teal)':r[2]===0?'var(--or)':'var(--tl)'}"></i></div><span class="small">${r[2]===0?'none yet':Math.round(r[2]/r[3]*100)+'%'}</span></td></tr>`}).join('')};
 $('#mf').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('#mf').children)x.setAttribute('aria-pressed',x===b);mf=b.dataset.v;dm()};dm();
 const sc=P.reduce((a,r)=>a+r[2],0),st=P.reduce((a,r)=>a+r[3],0);$('#mtsrc').textContent=`Source: Mission 300 Progress Portal, "Progress by Access Projects". Targets cover active, committed operations: ${mm(st)} in total, against ${mm(sc)} connected in this list. IFC and MIGA are one combined line, and the portal notes their coverage may overlap with World Bank operations.`;
-$('#ctiles').innerHTML=D.rows.map(r=>{const c=comp[r.name];return `<div class="${c&&c.includes('*')?'b':''}" title="${esc(r.name)}${c?': compact '+esc(c.replace('*','')):': no compact'}" style="background:${c?'var(--teal)':'var(--line)'};color:${c?'#fff':'var(--soft)'}">${r.iso}</div>`}).join('');
+$('#ctiles').innerHTML=D.rows.map(r=>{const c=comp[r.name];return `<div tabindex="0" class="${c&&c.includes('*')?'b':''}" data-tip="${esc(r.name)}${c?': compact '+esc(c.replace('*',''))+(c.includes('*')?', progress report published':''):': no compact yet'}" aria-label="${esc(r.name)}${c?': compact '+esc(c.replace('*','')):': no compact yet'}" style="background:${c?'var(--teal)':'var(--line)'};color:${c?'#fff':'var(--soft)'}">${r.iso}</div>`}).join('');
 $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Saharan countries. Source: Mission 300 National Energy Compacts page, read ${W.asof}.`;
 
 // clean cooking
@@ -403,8 +405,8 @@ const dt=()=>{const q=$('#q').value.toLowerCase();const rs=R.filter(r=>r.name.to
 $('#cb').innerHTML=rs.map(r=>`<tr><td><b>${esc(r.name)}</b></td><td class="n">${r.a15??'–'}%</td><td class="n">${r.a24??'–'}%</td><td class="n" style="color:${r.d<1?'var(--or2)':'inherit'}">${r.d>0?'+':''}${r.d??''}</td><td class="n">${r.c24??'–'}%</td><td class="n">${r.wb?r.wb.toLocaleString():'–'}</td><td class="n">${r.af?r.af.toLocaleString():'–'}</td><td>${pill(r.ndc)}</td><td class="n">${r.cn??''}</td><td>${r.cp?esc(r.cp.replace('*','')):'–'}</td></tr>`).join('')};
 $('#ct thead').onclick=e=>{const b=e.target.closest('button');if(!b)return;const k=b.dataset.k;dir=sk===k?-dir:(k==='name'||k==='ndc'||k==='cp'?1:-1);sk=k;dt()};$('#q').oninput=dt;dt();
 // ndc
-const T=D.tiles;$('#n3').textContent=T.filter(t=>String(t[1]).startsWith('2025')).length;$('#nb').textContent=T.filter(t=>t[2]).length;
-$('#tiles').innerHTML=T.map(t=>{const s=String(t[1]);const c=s.startsWith('2025')?'var(--teal)':/^No/.test(s)||!s?'var(--or)':'var(--po)';return `<div class="${t[2]?'b':''}" title="${t[0]}: ${esc(s)}${t[2]?'; BTR 1 submitted':''}" style="background:${c};color:${c==='var(--po)'?'var(--ink)':'#fff'}">${t[0]}</div>`}).join('');
+const NM54=Object.fromEntries(D.rows.map(r=>[r.iso,r.name]).concat([['DZA','Algeria'],['DJI','Djibouti'],['EGY','Egypt'],['LBY','Libya'],['MAR','Morocco'],['TUN','Tunisia']]));const T=D.tiles;$('#n3').textContent=T.filter(t=>String(t[1]).startsWith('2025')).length;$('#nb').textContent=T.filter(t=>t[2]).length;
+$('#tiles').innerHTML=T.map(t=>{const s=String(t[1]);const c=s.startsWith('2025')?'var(--teal)':/^No/.test(s)||!s?'var(--or)':'var(--po)';const nm=NM54[t[0]]||t[0];return `<div tabindex="0" class="${t[2]?'b':''}" data-tip="${esc(nm)}: ${esc(s)}${t[2]?'; first transparency report filed':''}" aria-label="${esc(nm)}: ${esc(s)}" style="background:${c};color:${c==='var(--po)'?'var(--ink)':'#fff'}">${t[0]}</div>`}).join('');
 const old=D.rows.filter(r=>r.ndc&&!String(r.ndc).startsWith('2025')).map(r=>r.name);
 $('#ndcP').textContent=`The new round of NDCs is the baseline to hold lenders to for 2025–2030. Sub-Saharan countries still on an older NDC: ${old.join(', ')||'none'}.`;
 // gaps
