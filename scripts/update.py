@@ -60,6 +60,31 @@ def wdi():
                         c15=round(c.get(2015, 0)), cL=round(c[lc]) if lc else None)
     return acc, ctry
 
+# ---------------- Verification register ----------------
+import csv
+REGF = ROOT / "verification" / "register.csv"
+def load_register():
+    reg = {}
+    if REGF.exists():
+        for r in csv.DictReader(REGF.open(encoding="utf-8")):
+            try:
+                sh = [float(r[k] or 0) for k in ("renewable_pct","fossil_pct","grid_pct","policy_pct","unclear_pct")]
+                if abs(sum(sh) - 100) > 1: continue          # shares must add to 100
+                reg[(r["bank"].strip(), r["id"].strip())] = dict(r, shares=sh, access=float(r["access_pct"] or 0),
+                    amount=float(r["amount_usd_m"]) if r.get("amount_usd_m") else None,
+                    level="confirmed" if r.get("second_check_by") else "checked")
+            except Exception:
+                continue
+    return reg
+REG = load_register()
+QUEUE = []   # every project, with its verification status, written to verification/queue.csv
+def apply_reg(bank, pid, es, e, acc_auto):
+    """Return (split, access, status). es/e in the function's own units."""
+    r = REG.get((bank, pid))
+    if not r: return e, (es if acc_auto else 0.0), "unverified"
+    amt = es if r["amount"] is None else r["amount"] * (1e6 if bank == "World Bank" else 1)
+    return [amt*x/100 for x in r["shares"]], amt*r["access"]/100, r["level"]
+
 # ---------------- World Bank projects ----------------
 def wb_cat(n):
     if n.startswith("Renewable"): return 0
@@ -102,15 +127,19 @@ def wb_projects():
             if k is not None: e[k] += T * (s.get("Percent") or 0) / 100
         es = sum(e)
         if not es: continue
-        yy = years.setdefault(y, [0.0]*8)
+        e, acc, st = apply_reg("World Bank", p["id"], es, e, bool(ACC.search(p["project_name"])))
+        es = sum(e)
+        QUEUE.append(["World Bank", p["id"], p["project_name"].strip(), p.get("countryshortname"), int(y), [x/1e6 for x in e], acc/1e6, st])
+        yy = years.setdefault(y, [0.0]*9)
         for k in range(5): yy[k] += e[k]
-        if ACC.search(p["project_name"]): yy[5] += es; accp.append(["World Bank", p["project_name"], p.get("countryshortname"), int(y), round(es/1e6), None])
+        if st != "unverified": yy[8] += es
+        if acc: yy[5] += acc; accp.append(["World Bank", p["project_name"], p.get("countryshortname"), int(y), round(acc/1e6), None, st])
         yy[6] += num(p.get("idacommamt")) * es / T; yy[7] += num(p.get("ibrdcommamt")) * es / T
         nm = norm(p.get("countryshortname") or "")
         ctry[nm] = ctry.get(nm, 0) + es
         if e[1] > 0:
             kind = "Oil & gas sector share in a budget-support loan" if "Development Policy" in (p.get("lendinginstr") or "") else "Fossil generation / oil & gas"
-            fossil.append(["World Bank", p["project_name"], p.get("countryshortname"), int(y), round(e[1]/1e6), kind])
+            fossil.append(["World Bank", p["project_name"], p.get("countryshortname"), int(y), round(e[1]/1e6), kind, st])
     years = {y: [round(v/1e6) for v in vals] for y, vals in sorted(years.items())}
     cov = {y: round(100*s/n) for y, (n, s) in sorted(coverage.items())}
     return dict(years=years, last=last, coverage=cov, ctry={k: round(v/1e6) for k, v in ctry.items()}), fossil, accp
@@ -129,6 +158,8 @@ def afdb_iati():
     rows = [x for x in j["rows"] if re.match(r"^(23|3226)", str(x["sector_code"])) and (x["day_start"] or 0) >= 16436]
     years, ctry, fossil, accp = {}, {}, [], []
     tot = gen = spent = nos = mism = n = 0
+    act_tot, done = {}, set()
+    for x in rows: act_tot[x["aid"]] = act_tot.get(x["aid"], 0) + (x["commitment"] or 0) * ((x["sector_percent"] or 100) / 100) / 1e6
     this_year = datetime.date.today().year
     for x in rows:
         cc = x["aid"].split("-")[2]
@@ -139,11 +170,20 @@ def afdb_iati():
         t = re.sub(r"\s+", " ", x["title"]).strip()
         com = (x["commitment"] or 0) * f / 1e6; sp = (x["spend"] or 0) * f / 1e6
         k = af_cls(t)
-        yy = years.setdefault(str(y), [0.0]*7)
-        yy[k] += com; yy[6] += sp
-        if ACC.search(t): yy[5] += com; accp.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(com), round(sp)])
+        e0 = [0.0]*5; e0[k] = com
+        if ("AfDB", x["aid"]) in REG:
+            if x["aid"] in done: e0, com = [0.0]*5, 0.0      # already applied to the whole activity
+            else: done.add(x["aid"]); com = act_tot[x["aid"]]; e0 = [0.0]*5; e0[k] = com
+        e, acc, st = apply_reg("AfDB", x["aid"], com, e0, bool(ACC.search(t)))
+        com = sum(e); k = max(range(5), key=lambda i: e[i]) if com else k
+        QUEUE.append(["AfDB", x["aid"], t, I2N.get(cc, "Multi-country"), y, e, acc, st])
+        yy = years.setdefault(str(y), [0.0]*8)
+        for i in range(5): yy[i] += e[i]
+        yy[6] += sp
+        if st != "unverified": yy[7] += com
+        if acc: yy[5] += acc; accp.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(acc), round(sp), st])
         if COOK_RE.search(t): COOK_AF.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(com), round(sp)])
-        if k == 1: fossil.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(com), "Fossil (title screen)"])
+        if e[1] > 0: fossil.append(["AfDB", re.sub(r"^[^-–]+[-–]\s*", "", t)[:90], I2N.get(cc, "Multi-country"), y, round(e[1]), "Fossil (verified from documents)" if st != "unverified" else "Fossil (title screen)", st])
         ctry[cc] = ctry.get(cc, 0) + com
         tot += com; spent += sp; n += 1
         if str(x["sector_code"]) == "23111": gen += com
@@ -396,6 +436,40 @@ def main():
     if wm:
         old = D.setdefault("m300", {}).get("wbg", {})
         D["m300"]["wbg"] = {**old, **wm}
+    # verification summary and queue (only when this week's finance pulls worked)
+    if QUEUE:
+        qf = ROOT / "verification" / "queue.csv"
+        old, had = {}, qf.exists()
+        if had:
+            for r in csv.DictReader(qf.open(encoding="utf-8")): old[(r["bank"], r["id"])] = r
+        M = {}
+        for b, pid, t, c, y, e, ac, st in QUEUE:
+            m = M.setdefault((b, pid), [b, pid, t, c, y, [0.0]*5, 0.0, st])
+            m[5] = [a+b_ for a, b_ in zip(m[5], e)]; m[6] += ac
+        rows_ = []
+        for b, pid, t, c, y, e, ac, st in M.values():
+            amt = round(sum(e), 1)
+            if amt <= 0: continue
+            sh = [round(100*v/sum(e)) for v in e]; ac = round(100*ac/sum(e))
+            o = old.get((b, pid))
+            first = o["first_seen"] if o else TODAY
+            changed = "yes" if o and abs(float(o["amount_usd_m"] or 0) - amt) > 0.5 and st != "unverified" else ""
+            rows_.append([b, pid, t, c, y, amt, *sh, ac, st, first, changed])
+        got = {r[0] for r in rows_}
+        for (b, pid), o in old.items():          # keep last week's rows for a bank whose pull failed
+            if b not in got:
+                rows_.append([o["bank"], o["id"], o["title"], o["country"], int(o["year"]), float(o["amount_usd_m"]), *[int(o[k]) for k in ("renewable_pct","fossil_pct","grid_pct","policy_pct","unclear_pct")], int(o["access_pct"]), o["status"], o["first_seen"], o["amount_changed_since_check"]])
+        rows_.sort(key=lambda r: (r[12] != "unverified", -r[5]))
+        with qf.open("w", newline="", encoding="utf-8") as f:
+            w = csv.writer(f); w.writerow(["bank","id","title","country","year","amount_usd_m","renewable_pct","fossil_pct","grid_pct","policy_pct","unclear_pct","access_pct","status","first_seen","amount_changed_since_check"]); w.writerows(rows_)
+        V = {}
+        for bank in ("World Bank", "AfDB"):
+            q = [r for r in rows_ if r[0] == bank]
+            tot = sum(r[5] for r in q) or 1
+            V[bank] = dict(checked=round(100*sum(r[5] for r in q if r[12] != "unverified")/tot), confirmed=round(100*sum(r[5] for r in q if r[12] == "confirmed")/tot),
+                           n=len(q), nChecked=sum(1 for r in q if r[12] != "unverified"), newThisWeek=sum(1 for r in q if r[13] == TODAY and r[12] == "unverified") if had else 0)
+        meta["verify"] = {"updated": TODAY, "ok": True}
+        D["verify"] = dict(asof=TODAY, **{("wb" if k == "World Bank" else "af"): v for k, v in V.items()})
     # derived blocks
     fos = (D.get("_wbFossil") or []) + (D.get("_afFossil") or [])
     D["fossil"] = sorted(fos, key=lambda r: -r[4])[:12]

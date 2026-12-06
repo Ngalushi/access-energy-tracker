@@ -18,3 +18,13 @@ AfDB's Mission 300 tracker refuses automated requests, so two manual routes keep
 2. **Anyone at ACCESS.** Open the AfDB Mission 300 Progress Tracker, then on GitHub open `manual/afdb_m300.json`, click the pencil icon, type the new numbers (no commas), set `asof` to today's date (YYYY-MM-DD) and click "Commit changes". The dashboard refreshes within about 3 minutes.
 
 The page uses these figures whenever their date is newer than the last automatic read.
+
+## Weekly accuracy check (verification register)
+
+Every figure on the dashboard carries a status: **Confirmed**, **Checked** or **Unverified**.
+
+- `verification/queue.csv` is rewritten by the weekly refresh. It lists every World Bank and AfDB energy project in Sub-Saharan Africa since 2015, with its amount, automatic category split and status. Unverified projects come first, largest first, and new projects are dated in `first_seen`.
+- `verification/register.csv` holds the checked values. One row per project: bank, project id, category shares (must add to 100), access share, clean cooking amount if stated, the link to the document used, who checked it and when. Values in the register replace the automatic screen on the dashboard.
+- **Weekly cycle:** after the Monday refresh, Claude reads the project documents (appraisal report, financing agreement or results report) for all new projects plus the next largest unverified ones, adds rows to the register with links, and posts the list in the project thread.
+- **Second check:** an ACCESS reviewer opens each new row, follows the link, and if it is right fills in `second_check_by` and `second_check_on` on GitHub. The project then shows as Confirmed.
+- If a bank changes a project's amount after it was checked, the queue flags it in `amount_changed_since_check` and it is re-checked the next week.

@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;p
 th{background:var(--panel);font-weight:600}td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 th button{all:unset;cursor:pointer}th button::after{content:" ↕";opacity:.4}
 .pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;white-space:nowrap}
-.p3{background:var(--teal);color:#fff}.p2{background:var(--po);color:var(--ink)}.p0{background:var(--or);color:#fff}
+.p3{background:var(--teal);color:#fff}.vC{background:var(--teal);color:#fff}.vK{background:var(--tl);color:#0e2a36}.vU{background:var(--line);color:var(--soft)}.p2{background:var(--po);color:var(--ink)}.p0{background:var(--or);color:#fff}
 .fo{color:var(--or2);font-weight:600}
 input[type=search]{font:16px Inter;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);width:min(320px,100%);margin-bottom:10px}
 .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:4px}
@@ -89,7 +89,7 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <div class="fig"><svg id="s2" role="img" aria-label="Stacked bars of energy commitments by category and year"></svg></div>
 <div class="legend"><span><i style="background:var(--teal)"></i>Renewable</span><span><i style="background:var(--or)"></i>Fossil fuels</span><span><i style="background:var(--gr)"></i>Grids, T&amp;D</span><span><i style="background:var(--po)"></i>Policy, enabling</span><span><i style="background:var(--un)"></i>Unclear / mixed</span><span><i style="background:#f2c14e;border-radius:50%"></i>Access-related titles (line)</span></div>
 <p class="small" id="fsrc"></p></div>
-<div class="card"><h3 id="st"></h3><div class="bars" id="share"></div><p id="fnote"></p></div>
+<div class="card"><h3 id="st"></h3><div class="bars" id="share"></div><p id="fnote"></p><h3 style="margin-top:14px">Checked against project documents</h3><div class="bars" id="verbars"></div><p class="small" id="vernote"></p></div>
 </div></div></section>
 
 <section class="band" id="m300"><div class="wrap">
@@ -195,7 +195,7 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p><b>AfDB finance:</b> AfDB IATI data via d-portal (XM-DAC-46002), energy CRS codes, North Africa and Djibouti excluded, classified by project title because CRS codes were unreliable. Year is activity start.</p>
 <p><b>Clean cooking:</b> WDI clean cooking total, urban and rural; WHO Global Health Observatory population by main cooking fuel; ESMAP Multi-Tier Framework survey results (cooking Tier 0 to 5) for the 11 SSA countries surveyed; World Bank Projects full-text search for clean cooking and cookstoves; AfDB IATI energy titles mentioning cooking.</p>
 <p><b>Mission 300:</b> World Bank Group Mission 300 Progress Portal and National Energy Compacts page; AfDB Mission 300 Progress Tracker (MapAfrica). <b>NDCs:</b> Climate Watch (WRI).</p>
-<p class="small">All amounts current US$, not inflation-adjusted. First-pass estimates from public data; check before publication.</p>
+<p class="small">All amounts current US$, not inflation-adjusted. Every project is checked against the bank's own project documents on a rolling weekly cycle, biggest and newest first. Each figure is marked <b>Confirmed</b> (checked and confirmed by a second ACCESS reviewer), <b>Checked</b> (read from the project documents, link kept in the verification register) or <b>Unverified</b> (bank data as published, categories from an automatic screen).</p>
 </div></div></div></section>
 <script>
 {
@@ -204,6 +204,7 @@ const esc=t=>String(t??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const fm=v=>v>=1000?'$'+(v/1000).toFixed(1)+' bn':'$'+Math.round(v)+' m';
 const mm=v=>(v/1e6).toFixed(v>=1e7?0:1)+' m';
 const bar=(l,v,max,c,lab)=>`<div class="r"><span>${l}</span><div class="t"><i style="width:${Math.min(100,v/max*100)}%;background:${c}"></i></div><span class="v">${lab}</span></div>`;
+const vp=st=>st==='confirmed'?'<span class="pill vC">Confirmed</span>':st==='checked'?'<span class="pill vK">Checked</span>':'<span class="pill vU">Unverified</span>';
 const kpi=(b,s,w,m)=>`<div class="kpi${w?' w':''}${m?' m':''}"><b>${b}</b><small>${s}</small></div>`;
 const RO=[];const obs=(el,fn)=>{const o=new ResizeObserver(fn);o.observe(el);RO.push(o)};
 function renderCook(D){
@@ -297,6 +298,9 @@ $('#share').innerHTML=S.map((v,j)=>bar(CAT[j][0],v,T,CAT[j][1],Math.round(v/T*10
 $('#fsrc').textContent=inst==='wb'?`Source: World Bank Projects API, energy sub-sector shares of IBRD/IDA commitments, 2015–${D.wb.last} (later years left out until sector coding is at least 80% complete).`:'Source: AfDB IATI data via d-portal, energy activities in SSA, classified by project title.';
 const ida=yrs.reduce((a,k)=>a+(src[k][6]||0),0),ibrd=yrs.reduce((a,k)=>a+(src[k][7]||0),0);const topF=D.fossil.filter(r=>r[0]===(inst==='wb'?'World Bank':'AfDB')).slice(0,2);
 $('#fnote').innerHTML=(inst==='wb'?`IDA grants and credits make up about ${Math.round(ida/T*100)}% of this money and IBRD loans about ${Math.round(ibrd/T*100)}%. `:`Disbursements reported: <b>${fm(yrs.reduce((a,k)=>a+src[k][6],0))}</b>, about ${Math.round(yrs.reduce((a,k)=>a+src[k][6],0)/T*100)}% of commitments. `)+(topF.length?`Largest fossil-coded items: ${topF.map(r=>esc(r[1])+' ('+r[3]+', $'+r[4]+' m)').join('; ')}.`:'')};
+const V=D.verify;if(V){$('#verbars').innerHTML=bar('World Bank',V.wb.checked,100,'var(--teal)',V.wb.checked+'%')+bar('AfDB',V.af.checked,100,'var(--teal)',V.af.checked+'%');
+$('#vernote').textContent=`Share of committed money checked so far: World Bank ${V.wb.nChecked} of ${V.wb.n} projects, AfDB ${V.af.nChecked} of ${V.af.n} activities. Confirmed by a second ACCESS reviewer: World Bank ${V.wb.confirmed}%, AfDB ${V.af.confirmed}% of money. Rolling weekly check, biggest and newest projects first; register updated ${V.asof}.`}
+else{$('#verbars').innerHTML='';$('#vernote').textContent='The weekly document check starts with the next refresh. Until then, categories are from an automatic screen and marked Unverified.'}
 obs(s2,d2);
 $('#inst').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('#inst').children)x.setAttribute('aria-pressed',x===b);inst=b.dataset.v;d2()};
 // mission 300
@@ -322,8 +326,8 @@ $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Sahar
 // clean cooking
 renderCook(D);
 // tables
-$('#fos').innerHTML=D.fossil.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span></td><td>${r[3]}</td><td class="n fo">${(+r[4]).toLocaleString()}</td><td>${esc(r[5])}</td></tr>`).join('');
-$('#accp').innerHTML=D.accp.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span></td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]==null?'n/a':r[5]}</td></tr>`).join('');
+$('#fos').innerHTML=D.fossil.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span> ${vp(r[6])}</td><td>${r[3]}</td><td class="n fo">${(+r[4]).toLocaleString()}</td><td>${esc(r[5])}</td></tr>`).join('');
+$('#accp').innerHTML=D.accp.slice().sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span> ${vp(r[6])}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]==null?'n/a':r[5]}</td></tr>`).join('');
 const aY=D.rows.find(r=>r.aY)?.aY;if(aY){$('#thL').textContent='Access '+aY}
 const R=D.rows.map(r=>({...r,d:r.a24!=null&&r.a15!=null?Math.round((r.a24-r.a15)*10)/10:null}));let sk='a24',dir=-1;
 const pill=s=>String(s).startsWith('2025')?`<span class="pill p3">2025</span>`:/^No/.test(s)||!s?`<span class="pill p0">None</span>`:`<span class="pill p2">${String(s).startsWith('Only')?'First':'2020'}</span>`;
@@ -340,7 +344,7 @@ const G=D.gaps||{},cov=D.wb.coverage||{},cy=Object.keys(cov).sort().at(-1);
 const gp=(t,b)=>`<div class="gap"><b>${t}</b>${b}</div>`;
 $('#gapbox').innerHTML='<div>'+gp(`${G.genericPct}% of AfDB energy money is coded as generic "energy policy"`,'AfDB IATI records put most energy activities under one catch-all code (23111), so technology can only be found from titles and documents.')+gp(`${G.mismatch} hydro or geothermal projects carry fossil-power codes`,'AfDB IATI uses non-renewable power codes (23310/23320) on these renewable projects. Code-only analysis would misreport them as fossil.')+gp(`Only ${G.spentPct}% of AfDB commitments show disbursements`,`Of ${fm(G.total)} committed, ${fm(G.spent)} is reported as spent; ${G.noSpendPct}% of activities report no disbursement at all.`)+'</div><div>'+gp(`World Bank sector coding is ${cov[cy]}% complete for ${cy}`,`Recent World Bank projects often lack sector shares in the public API, so the finance series stops at ${D.wb.last} until coding catches up.`)+gp('IFC, MIGA and OECD CRS are not yet included','IFC and MIGA use separate disclosure portals and appear only as one combined line in the Mission 300 portal.')+gp('Connection quality is not reported by the World Bank','AfDB publishes on-grid and off-grid splits; the World Bank Group portal does not, and neither reports service tier.')+'</div>';
 // status
-const NM={wdi:'World Bank access data (WDI)',cookWdi:'Clean cooking urban/rural (WDI)',whoFuels:'Cooking fuels by type (WHO)',mtfCooking:'Cooking tiers (ESMAP MTF surveys)',cookFinance:'Clean cooking projects (World Bank)',wbProjects:'World Bank projects',afdbIati:'AfDB projects (IATI)',climateWatch:'NDCs (Climate Watch)',afdbM300:'AfDB Mission 300 tracker',wbgM300:'World Bank Mission 300 portal'};
+const NM={wdi:'World Bank access data (WDI)',cookWdi:'Clean cooking urban/rural (WDI)',whoFuels:'Cooking fuels by type (WHO)',mtfCooking:'Cooking tiers (ESMAP MTF surveys)',cookFinance:'Clean cooking projects (World Bank)',verify:'Verification register (weekly document check)',wbProjects:'World Bank projects',afdbIati:'AfDB projects (IATI)',climateWatch:'NDCs (Climate Watch)',afdbM300:'AfDB Mission 300 tracker',wbgM300:'World Bank Mission 300 portal'};
 $('#status').innerHTML=Object.entries(NM).map(([k,n])=>{const m=D.meta?.[k]||{};return `<tr><td>${n}</td><td>${esc(m.updated||'–')}</td><td style="color:${m.ok===false?'var(--or2)':'inherit'}">${m.manual?'Entered by hand from the public AfDB tracker, '+esc(m.manual):m.ok===false?'Last try failed ('+esc(m.tried)+'); showing last good data':'OK'}</td></tr>`}).join('');
 }
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$('#h1').textContent='Data could not be loaded. Please refresh the page.'});
