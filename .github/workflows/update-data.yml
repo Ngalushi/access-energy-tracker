@@ -3,6 +3,8 @@ on:
   schedule:
     - cron: "0 4 * * 1"   # every Monday 04:00 UTC (07:00 Nairobi)
   workflow_dispatch: {}
+  push:
+    paths: ["manual/**"]   # rerun when someone enters AfDB figures by hand
 permissions:
   contents: write
 concurrency: data-refresh
