@@ -484,8 +484,8 @@ def main():
         D["verify"] = dict(asof=TODAY, **{("wb" if k == "World Bank" else "af"): v for k, v in V.items()})
     # derived blocks
     fos = (D.get("_wbFossil") or []) + (D.get("_afFossil") or [])
-    D["fossil"] = sorted(fos, key=lambda r: -r[4])[:12]
-    D["accp"] = sorted((D.get("_wbAcc") or []) + (D.get("_afAcc") or []), key=lambda r: -r[4])[:10]
+    D["fossil"] = sorted(fos, key=lambda r: -r[4])[:60]
+    D["accp"] = sorted((D.get("_wbAcc") or []) + (D.get("_afAcc") or []), key=lambda r: -r[4])[:60]
     comp = D.get("m300", {}).get("wbg", {}).get("compacts", {})
     rows = []
     ca = D.get("_ctryAcc", {}); wbc = D.get("wb", {}).get("ctry", {}); afc = D.get("af", {}).get("ctry", {}); nd = D.get("ndc", {})
