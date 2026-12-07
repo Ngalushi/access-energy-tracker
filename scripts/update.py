@@ -150,12 +150,14 @@ def wb_projects():
         es = sum(e)
         if not es: continue
         th = wb_access_theme(p["id"])
-        if th is None: THEME_N["fallback"] += 1; acc0 = es if ACC.search(p["project_name"]) else 0.0
-        else: THEME_N["ok"] += 1; acc0 = es * min(th, 100) / 100
+        if th is None: THEME_N["fallback"] += 1
+        else: THEME_N["ok"] += 1
+        acc0 = es if ACC.search(p["project_name"]) else 0.0     # conservative default until checked
         e, acc, st = apply_reg("World Bank", p["id"], es, e, acc0)
         es = sum(e)
         QUEUE.append(["World Bank", p["id"], p["project_name"].strip(), p.get("countryshortname"), int(y), [x/1e6 for x in e], acc/1e6, st])
-        yy = years.setdefault(y, [0.0]*9)
+        yy = years.setdefault(y, [0.0]*10)
+        if th is not None: yy[9] += sum(e) * min(th, 100) / 100   # the Bank's own "Access to Energy" label
         for k in range(5): yy[k] += e[k]
         if st != "unverified": yy[8] += es
         if acc: yy[5] += acc; accp.append(["World Bank", p["project_name"], p.get("countryshortname"), int(y), round(acc/1e6), None, st])
