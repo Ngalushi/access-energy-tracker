@@ -115,7 +115,7 @@ def wb_cat(n):
     if "Public Administration - Energy" in n: return 3
     if re.search(r"Other Energy and Extractives|^Power$", n): return 4
     return None
-ACC = re.compile(r"access|electrif|off-grid|offgrid|mini-grid|minigrid|last mile|rural|clean cooking|cookstove|solar home|lighting|peri-urban|energy inclusion", re.I)
+ACC = re.compile(r"access|electrif|off-grid|offgrid|mini-grid|minigrid|last mile|rural|clean cooking|cookstove|solar home|lighting|peri-urban|energy inclusion|productive use|health (?:facilit|cent)|clinics?|schools?", re.I)
 num = lambda s: float(str(s or "0").replace(",", "") or 0)
 
 def wb_projects():
