@@ -82,13 +82,32 @@ def load_register():
 REG = load_register()
 QUEUE = []   # every project, with its verification status, written to verification/queue.csv
 def apply_reg(bank, pid, es, e, acc_auto):
-    """Return (split, access, status). es/e in the function's own units."""
+    """Return (split, access, status). es/e in the function's own units. acc_auto is an amount."""
     r = REG.get((bank, pid))
-    if not r: return e, (es if acc_auto else 0.0), "unverified"
+    if not r: return e, float(acc_auto), "unverified"
     amt = es if r["amount"] is None else r["amount"] * (1e6 if bank == "World Bank" else 1)
     return [amt*x/100 for x in r["shares"]], amt*r["access"]/100, r["level"]
 
 # ---------------- World Bank projects ----------------
+THEME_N = {"ok": 0, "fallback": 0}
+def wb_access_theme(pid):
+    """The World Bank's own 'Access to Energy' theme share for a project (percent), or None."""
+    try:
+        j = get("https://search.worldbank.org/api/v2/projects", params=dict(format="json", id=pid), timeout=60).json()
+        p = next(iter((j.get("projects") or {}).values()), {})
+        def walk(l):
+            for t in l or []:
+                if isinstance(t, dict):
+                    if (t.get("name") or "").strip().lower() == "access to energy": return float(t.get("percent") or 0)
+                    for k in ("theme2", "theme3", "theme_list"):
+                        v = walk(t.get(k))
+                        if v is not None: return v
+            return None
+        if not p.get("theme_list"): return None
+        v = walk(p["theme_list"])
+        return v if v is not None else 0.0
+    except Exception:
+        return None
 def wb_cat(n):
     if n.startswith("Renewable"): return 0
     if re.search(r"Non-Renewable Energy Generation|Oil and Gas", n): return 1
@@ -130,7 +149,10 @@ def wb_projects():
             if k is not None: e[k] += T * (s.get("Percent") or 0) / 100
         es = sum(e)
         if not es: continue
-        e, acc, st = apply_reg("World Bank", p["id"], es, e, bool(ACC.search(p["project_name"])))
+        th = wb_access_theme(p["id"])
+        if th is None: THEME_N["fallback"] += 1; acc0 = es if ACC.search(p["project_name"]) else 0.0
+        else: THEME_N["ok"] += 1; acc0 = es * min(th, 100) / 100
+        e, acc, st = apply_reg("World Bank", p["id"], es, e, acc0)
         es = sum(e)
         QUEUE.append(["World Bank", p["id"], p["project_name"].strip(), p.get("countryshortname"), int(y), [x/1e6 for x in e], acc/1e6, st])
         yy = years.setdefault(y, [0.0]*9)
@@ -145,7 +167,7 @@ def wb_projects():
             fossil.append(["World Bank", p["project_name"], p.get("countryshortname"), int(y), round(e[1]/1e6), kind, st])
     years = {y: [round(v/1e6) for v in vals] for y, vals in sorted(years.items())}
     cov = {y: round(100*s/n) for y, (n, s) in sorted(coverage.items())}
-    return dict(years=years, last=last, coverage=cov, ctry={k: round(v/1e6) for k, v in ctry.items()}), fossil, accp
+    return dict(years=years, last=last, coverage=cov, themeCoded=THEME_N["ok"], themeFallback=THEME_N["fallback"], ctry={k: round(v/1e6) for k, v in ctry.items()}), fossil, accp
 
 # ---------------- AfDB via IATI (d-portal) ----------------
 def af_cls(t):
@@ -177,7 +199,7 @@ def afdb_iati():
         if ("AfDB", x["aid"]) in REG:
             if x["aid"] in done: e0, com = [0.0]*5, 0.0      # already applied to the whole activity
             else: done.add(x["aid"]); com = act_tot[x["aid"]]; e0 = [0.0]*5; e0[k] = com
-        e, acc, st = apply_reg("AfDB", x["aid"], com, e0, bool(ACC.search(t)))
+        e, acc, st = apply_reg("AfDB", x["aid"], com, e0, com if ACC.search(t) else 0.0)
         com = sum(e); k = max(range(5), key=lambda i: e[i]) if com else k
         QUEUE.append(["AfDB", x["aid"], t, I2N.get(cc, "Multi-country"), y, e, acc, st])
         yy = years.setdefault(str(y), [0.0]*8)
