@@ -490,6 +490,7 @@ def build_checks(D):
                 mv, iv = float(r["mdb_value"]), float(r["independent_value"]); d = pct(mv, iv)
             except Exception:
                 mv, iv, d = r.get("mdb_value"), r.get("independent_value"), None
+            if r.get("status") in ("unverified", "query", "info"): d = None
             add(area=r.get("area") or "Other", claim=r["claim"], mdb=mv, mdbSrc=r.get("mdb_source", ""), ind=iv, indSrc=r.get("independent_source", ""), url=r.get("url", ""),
                 unit=r.get("unit", ""), diff=d, status=(r.get("status") or st(d)), note=f"{r.get('note','')} Checked by {r.get('checked_by','')} on {r.get('checked_on','')}.".strip())
     return C

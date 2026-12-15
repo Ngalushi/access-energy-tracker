@@ -410,9 +410,9 @@ renderScore(D);
 
 // independent checks on MDB figures
 {const C=D.checks||[];const n=x=>x==null?'–':typeof x==='string'?esc(x):Math.abs(x)>=1e6?(x/1e6).toFixed(1)+' m':Math.abs(x)<100&&x%1?x.toFixed(1):Math.round(x).toLocaleString('en');
-const lab={match:'<span class="pill vC">Matches</span>',discrepancy:'<span class="pill p0">Discrepancy</span>',unverified:'<span class="pill vU">Unverified</span>',info:'<span class="pill vK">Indicator</span>'};
+const lab={match:'<span class="pill vC">Matches</span>',discrepancy:'<span class="pill p0">Discrepancy</span>',unverified:'<span class="pill vU">Unverified</span>',info:'<span class="pill vK">Indicator</span>',query:'<span class="pill p2">Needs explanation</span>'};
 const ct=k=>C.filter(c=>c.status===k).length;
-$('#chkk').innerHTML=kpi(ct('match'),'checks where the bank figure matches')+kpi(ct('discrepancy'),'discrepancies over the threshold',1)+kpi(ct('unverified'),'claims not yet testable');
+$('#chkk').innerHTML=kpi(ct('match'),'checks where the bank figure matches')+kpi(ct('discrepancy'),'discrepancies over the threshold',1)+kpi(ct('query'),'need an explanation from the bank',1)+kpi(ct('unverified'),'claims not yet testable');
 $('#chkb').innerHTML=C.map(c=>`<tr><td>${esc(c.area)}</td><td>${esc(c.claim)}<div class="small">${esc(c.note||'')}</div>${c.years?'<div class="small">By year (bank / OECD): '+Object.entries(c.years).map(([y,v])=>y+': '+v[0]+' / '+v[1]).join('; ')+'</div>':''}</td><td>${n(c.mdb)}${c.unit&&c.mdb!=null?' <span class="small">'+esc(c.unit)+'</span>':''}<div class="small">${esc(c.mdbSrc||'')}</div></td><td>${n(c.ind)}${c.unit&&c.mdb==null?' <span class="small">'+esc(c.unit)+'</span>':''}<div class="small">${c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.indSrc||'source')+'</a>':esc(c.indSrc||'')}</div></td><td>${c.diff==null?'–':(c.diff>0?'+':'')+c.diff+'%'}</td><td>${lab[c.status]||esc(c.status)}</td></tr>`).join('')||'<tr><td colspan="6">Checks run with the next weekly refresh.</td></tr>';
 $('#chkn').textContent=`Checked ${D.checksAsof||''}. Gap = bank figure compared with the independent figure. OECD data are reported with a lag of about a year, so the latest years are compared once the OECD publishes them.`;}
 // tables
