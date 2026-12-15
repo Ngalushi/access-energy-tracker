@@ -483,6 +483,20 @@ def build_checks(D):
         if d is not None and abs(d) > 10:
             add(area="Project amounts", claim=f"AfDB: {t}", mdb=iati, mdbSrc="AfDB IATI report (energy share)", ind=doc, indSrc="Project's own page or appraisal report", url=url,
                 unit="US$ m", diff=d, status="discrepancy", note="The tracker uses the amount from the project documents.")
+    nf = ROOT / "data" / "nightlights.json"
+    if nf.exists() and w.get("projects"):
+        NL = json.loads(nf.read_text()); I2 = {r["iso"]: r["name"] for r in D.get("rows", [])}
+        cl = {}
+        for c, p_, ach, tgt in w["projects"]: cl[c] = cl.get(c, 0) + ach
+        for iso, s in sorted(NL.get("ctry", {}).items(), key=lambda kv: -cl.get(I2.get(kv[0]), 0)):
+            nm = I2.get(iso, iso); c = cl.get(nm, 0)
+            if c < 500000 or s.get("solChg") is None: continue
+            flag = s["solChg"] < 2 and s["newlit"] < 1000
+            add(area="Night-time lights", claim=f"{nm}: {c/1e6:.1f}m people connected (World Bank Group, Mission 300 projects)", mdb=c, mdbSrc="WBG Mission 300 portal, sum of project rows",
+                ind=f"{s['solChg']:+.1f}% lights; {s['newlit']:,} newly lit pixels (~{s['newlitKm2']:,} km²)", indSrc=f"NASA Black Marble annual night lights, {NL['base']} vs {NL['latest']}",
+                url="https://blackmarble.gsfc.nasa.gov/", unit="people", diff=None, status="query" if flag else "info",
+                note="Grid connections should brighten settlements; solar home systems and lanterns are mostly invisible from space, and gas flares, conflict or power cuts also move the lights. A claim of over 0.5m people with flat lights and few newly lit areas needs an explanation." )
+
     mf = ROOT / "manual" / "independent_checks.csv"
     if mf.exists():
         for r in csv.DictReader(mf.open(encoding="utf-8")):

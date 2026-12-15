@@ -1,0 +1,40 @@
+name: Night-time lights check
+on:
+  schedule:
+    - cron: "0 3 3 * *"   # 3rd of every month; does nothing unless a new annual composite is out
+  workflow_dispatch:
+    inputs:
+      force:
+        description: "Recompute even if up to date"
+        type: boolean
+        default: false
+permissions:
+  contents: write
+  actions: write
+concurrency: data-refresh
+jobs:
+  lights:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests numpy h5py matplotlib
+      - name: Compute night-time lights by country
+        env:
+          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
+        run: python scripts/nightlights.py ${{ inputs.force && '--force' || '' }}
+      - name: Commit if changed
+        run: |
+          git config user.name "data-refresh-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/nightlights.json
+          git diff --cached --quiet || git commit -m "Night-time lights update $(date -u +%F)"
+          git pull --rebase
+          git push
+      - name: Refresh the dashboard with the new results
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST repos/${{ github.repository }}/actions/workflows/update-data.yml/dispatches -f ref=main

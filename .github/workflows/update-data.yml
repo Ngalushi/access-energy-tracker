@@ -4,7 +4,7 @@ on:
     - cron: "0 4 * * 1"   # every Monday 04:00 UTC (07:00 Nairobi)
   workflow_dispatch: {}
   push:
-    paths: ["manual/**"]   # rerun when someone enters AfDB figures by hand
+    paths: ["manual/**", "data/nightlights.json"]   # rerun when figures are entered by hand or night lights update
 permissions:
   contents: write
 concurrency: data-refresh
