@@ -76,7 +76,7 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p id="lead"></p>
 <div class="kpis" id="kpis"></div>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#access">Access</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#cooking">Clean cooking</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#scorecards">Scorecards</a><a href="#ndc">NDCs</a><a href="#gaps">Data gaps</a><a href="#sources">Sources and status</a></nav>
+<nav class="scroll" aria-label="Sections"><a href="#access">Access</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#cooking">Clean cooking</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#scorecards">Scorecards</a><a href="#ndc">NDCs</a><a href="#checks">MDB checks</a><a href="#gaps">Data gaps</a><a href="#sources">Sources and status</a></nav>
 
 <section class="band" id="access"><div class="wrap">
 <h2 id="hAcc"></h2>
@@ -201,12 +201,21 @@ nav.scroll a{text-decoration:none;font-weight:600;font-size:14px;padding:10px 12
 <p>The next step is reading each new NDC for its electricity access, clean cooking and renewable targets, and linking them to the projects above.</p></div>
 </div></div></section>
 
-<section class="band" id="gaps"><div class="wrap">
+<section class="band" id="checks"><div class="wrap">
+<h2>Checking the banks' own figures</h2>
+<p style="max-width:820px">Headline numbers published by the World Bank and AfDB are not taken at face value. Each week the tracker tests them against the banks' own project-level data, against an independent source (the OECD Creditor Reporting System, which governments and banks report to) and against documents ACCESS has read. A gap of more than 10% (5% for internal sums) is flagged.</p>
+<div class="kpis" id="chkk"></div>
+<div class="scroll"><table><thead><tr><th>Area</th><th>What the bank says</th><th>Bank figure</th><th>Independent figure</th><th>Gap</th><th>Result</th></tr></thead><tbody id="chkb"></tbody></table></div>
+<p class="small" id="chkn"></p>
+<div class="gap" style="margin-top:14px"><b>What these checks can and cannot show</b>They test whether published figures add up and agree with independent records. They cannot yet test whether connections claimed by a project physically exist; that needs national utility and regulator reports, Tracking SDG7 survey data and the banks' completion and evaluation reports (World Bank ICRs and IEG ratings, AfDB PCRs and IDEV). ACCESS adds those comparisons to <code>manual/independent_checks.csv</code> as they are read, and they appear here with their source.</div>
+</div></section>
+
+<section class="band alt" id="gaps"><div class="wrap">
 <h2>What we could not see: data gaps that are themselves an accountability finding</h2>
 <div class="g2" id="gapbox"></div>
 </div></section>
 
-<section class="band alt" id="sources"><div class="wrap">
+<section class="band" id="sources"><div class="wrap">
 <h2>Sources, method and data status</h2>
 <div class="g2"><div>
 <h3>Data status</h3><div class="scroll"><table><thead><tr><th>Source</th><th>Last refreshed</th><th>Status</th></tr></thead><tbody id="status"></tbody></table></div>
@@ -398,6 +407,14 @@ $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Sahar
 // clean cooking
 renderCook(D);
 renderScore(D);
+
+// independent checks on MDB figures
+{const C=D.checks||[];const n=x=>x==null?'–':typeof x==='string'?esc(x):Math.abs(x)>=1e6?(x/1e6).toFixed(1)+' m':Math.abs(x)<100&&x%1?x.toFixed(1):Math.round(x).toLocaleString('en');
+const lab={match:'<span class="pill vC">Matches</span>',discrepancy:'<span class="pill p0">Discrepancy</span>',unverified:'<span class="pill vU">Unverified</span>',info:'<span class="pill vK">Indicator</span>'};
+const ct=k=>C.filter(c=>c.status===k).length;
+$('#chkk').innerHTML=kpi(ct('match'),'checks where the bank figure matches')+kpi(ct('discrepancy'),'discrepancies over the threshold',1)+kpi(ct('unverified'),'claims not yet testable');
+$('#chkb').innerHTML=C.map(c=>`<tr><td>${esc(c.area)}</td><td>${esc(c.claim)}<div class="small">${esc(c.note||'')}</div>${c.years?'<div class="small">By year (bank / OECD): '+Object.entries(c.years).map(([y,v])=>y+': '+v[0]+' / '+v[1]).join('; ')+'</div>':''}</td><td>${n(c.mdb)}${c.unit&&c.mdb!=null?' <span class="small">'+esc(c.unit)+'</span>':''}<div class="small">${esc(c.mdbSrc||'')}</div></td><td>${n(c.ind)}${c.unit&&c.mdb==null?' <span class="small">'+esc(c.unit)+'</span>':''}<div class="small">${c.url?'<a href="'+esc(c.url)+'" target="_blank" rel="noopener">'+esc(c.indSrc||'source')+'</a>':esc(c.indSrc||'')}</div></td><td>${c.diff==null?'–':(c.diff>0?'+':'')+c.diff+'%'}</td><td>${lab[c.status]||esc(c.status)}</td></tr>`).join('')||'<tr><td colspan="6">Checks run with the next weekly refresh.</td></tr>';
+$('#chkn').textContent=`Checked ${D.checksAsof||''}. Gap = bank figure compared with the independent figure. OECD data are reported with a lag of about a year, so the latest years are compared once the OECD publishes them.`;}
 // tables
 let wv='v';const wf=r=>wv==='a'||(r[6]&&r[6]!=='unverified');const dw=()=>{$('#fos').innerHTML=D.fossil.filter(wf).slice(0,12).sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span> ${vp(r[6])}</td><td>${r[3]}</td><td class="n fo">${(+r[4]).toLocaleString()}</td><td>${esc(r[5])}</td></tr>`).join('');
 $('#accp').innerHTML=D.accp.filter(wf).slice(0,10).sort((a,b)=>b[4]-a[4]).map(r=>`<tr><td>${esc(r[0])}</td><td>${esc(r[1])}<br><span class="small">${esc(r[2])}</span> ${vp(r[6])}</td><td>${r[3]}</td><td class="n">${r[4]}</td><td class="n">${r[5]==null?'n/a':r[5]}</td></tr>`).join('');
@@ -420,7 +437,7 @@ const G=D.gaps||{},cov=D.wb.coverage||{},cy=Object.keys(cov).sort().at(-1);
 const gp=(t,b)=>`<div class="gap"><b>${t}</b>${b}</div>`;
 $('#gapbox').innerHTML='<div>'+gp(`${G.genericPct}% of AfDB energy money is coded as generic "energy policy"`,'AfDB IATI records put most energy activities under one catch-all code (23111), so technology can only be found from titles and documents.')+gp(`${G.mismatch} hydro or geothermal projects carry fossil-power codes`,'AfDB IATI uses non-renewable power codes (23310/23320) on these renewable projects. Code-only analysis would misreport them as fossil.')+gp(`Only ${G.spentPct}% of AfDB commitments show disbursements`,`Of ${fm(G.total)} committed, ${fm(G.spent)} is reported as spent; ${G.noSpendPct}% of activities report no disbursement at all.`)+'</div><div>'+gp(`World Bank sector coding is ${cov[cy]}% complete for ${cy}`,`Recent World Bank projects often lack sector shares in the public API, so the finance series stops at ${D.wb.last} until coding catches up.`)+gp('IFC, MIGA and OECD CRS are not yet included','IFC and MIGA use separate disclosure portals and appear only as one combined line in the Mission 300 portal.')+gp('Connection quality is not reported by the World Bank','AfDB publishes on-grid and off-grid splits; the World Bank Group portal does not, and neither reports service tier.')+'</div>';
 // status
-const NM={wdi:'World Bank access data (WDI)',cookWdi:'Clean cooking urban/rural (WDI)',whoFuels:'Cooking fuels by type (WHO)',mtfCooking:'Cooking tiers (ESMAP MTF surveys)',cookFinance:'Clean cooking projects (World Bank)',verify:'Verification register (weekly document check)',wbProjects:'World Bank projects',afdbIati:'AfDB projects (IATI)',climateWatch:'NDCs (Climate Watch)',afdbM300:'AfDB Mission 300 tracker',wbgM300:'World Bank Mission 300 portal'};
+const NM={wdi:'World Bank access data (WDI)',cookWdi:'Clean cooking urban/rural (WDI)',whoFuels:'Cooking fuels by type (WHO)',mtfCooking:'Cooking tiers (ESMAP MTF surveys)',cookFinance:'Clean cooking projects (World Bank)',verify:'Verification register (weekly document check)',oecdCrs:'OECD Creditor Reporting System (cross-check)',wbProjects:'World Bank projects',afdbIati:'AfDB projects (IATI)',climateWatch:'NDCs (Climate Watch)',afdbM300:'AfDB Mission 300 tracker',wbgM300:'World Bank Mission 300 portal'};
 $('#status').innerHTML=Object.entries(NM).map(([k,n])=>{const m=D.meta?.[k]||{};return `<tr><td>${n}</td><td>${esc(m.updated||'–')}</td><td style="color:${m.ok===false?'var(--or2)':'inherit'}">${m.manual?'Entered by hand from the public AfDB tracker, '+esc(m.manual):m.ok===false?'Last try failed ('+esc(m.tried)+'); showing last good data':'OK'}</td></tr>`}).join('');
 }
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$('#h1').textContent='Data could not be loaded. Please refresh the page.'});

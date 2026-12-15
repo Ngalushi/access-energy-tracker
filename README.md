@@ -29,3 +29,13 @@ Every figure on the dashboard carries a status: **Confirmed**, **Checked** or **
 - **Second check:** an ACCESS reviewer opens each new row, follows the link, and if it is right fills in `second_check_by` and `second_check_on` on GitHub. The project then shows as Confirmed.
 - **What counts as access:** a project counts as energy access only if it meets at least one of seven criteria adapted from the CAFOD/ODI methodology (new connections for low-income households, services for the poor such as clinics and schools, reliability in poor areas, targeted affordability, productive uses, peri-urban grid extension, rural and off-grid). See [`verification/ACCESS_CRITERIA.md`](verification/ACCESS_CRITERIA.md). The criteria met are recorded in the register's `access_criteria` column, e.g. `A1;A7`.
 - If a bank changes a project's amount after it was checked, the queue flags it in `amount_changed_since_check` and it is re-checked the next week.
+
+## Checking the banks' own figures (MDB checks)
+
+The "Checking the banks' own figures" section tests published MDB numbers instead of accepting them. Each weekly run rebuilds `checks` in `data.json`:
+
+- **Do the headlines add up?** World Bank Group Mission 300 headline vs the sum of its project results and of its fiscal-year bars; AfDB headline vs on-grid + off-grid + mini-grid; AfDB people per household connection vs a plausible household size.
+- **Do the banks agree with the OECD?** Energy commitments in the banks' own data (World Bank Projects API, AfDB IATI) vs the OECD Creditor Reporting System (sector 230, ODA + OOF, Sub-Saharan Africa), over the years both cover. Gaps over 10% are flagged.
+- **Is the money being spent?** OECD disbursements ÷ commitments for each bank.
+- **Do project amounts match the documents?** AfDB amounts in IATI vs the amount in the project's own page or appraisal report (from the verification register).
+- **Manual checks.** Comparisons against utility or regulator reports, Tracking SDG7, completion reports (ICR/PCR) and evaluation ratings (IEG/IDEV) go in `manual/independent_checks.csv`, one row per claim: the bank's figure and source, the independent figure and source, a link, unit, who checked it and when. Leave `status` blank to let the 10% rule decide, or write `match`, `discrepancy` or `unverified`.

@@ -7,7 +7,7 @@ Climate Watch NDC API, WHO Global Health Observatory (cooking fuels),
 ESMAP Multi-Tier Framework surveys (cooking tiers), AfDB Mission 300 tracker (MapAfrica JSON) and the
 World Bank Group Mission 300 Progress Portal (Power BI, read with Playwright).
 """
-import json, re, sys, datetime, traceback, pathlib
+import json, re, sys, datetime, traceback, pathlib, io
 import requests
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
@@ -216,6 +216,10 @@ def afdb_iati():
         if str(x["sector_code"]) == "23111": gen += com
         if not sp: nos += 1
         if str(x["sector_code"]) in ("23310", "23320") and k == 0: mism += 1
+    for aid in done:
+        r = REG.get(("AfDB", aid))
+        if r and r["amount"] and act_tot.get(aid):
+            AMT_CHK.append(["AfDB", aid, re.sub(r"^[^-–]+[-–]\s*", "", r.get("title") or aid)[:90], round(act_tot[aid], 1), r["amount"], r.get("source_url", "")])
     years = {y: [round(v) for v in vals] for y, vals in sorted(years.items())}
     gaps = dict(genericPct=round(100*gen/tot) if tot else None, mismatch=mism, spentPct=round(100*spent/tot) if tot else None, noSpendPct=round(100*nos/n) if n else None, total=round(tot), spent=round(spent))
     return dict(years=years, ctry={k: round(v) for k, v in ctry.items()}), fossil, accp, gaps
@@ -224,6 +228,7 @@ def afdb_iati():
 # ---------------- Clean cooking (granular) ----------------
 SSA3 = [c[0] for c in SSA]
 COOK_AF = []  # filled by afdb_iati(): AfDB energy items whose title mentions cooking
+AMT_CHK = []  # AfDB: amount in IATI vs amount in the project's own documents (register)
 COOK_RE = re.compile(r"cook|stove|\bLPG\b|biogas|e-?cooking|fuelwood|charcoal", re.I)
 
 def cook_wdi():
@@ -416,6 +421,79 @@ def wbg_m300():
     if "connected" not in res: raise RuntimeError("headline not found")
     return res
 
+# ---------------- Independent checks on MDB figures ----------------
+CRS_URL = ("https://sdmx.oecd.org/dcd-public/rest/data/OECD.DCD.FSD,DSD_CRS@DF_CRS,1.7/"
+           "5WB001+5WB002+5AFDB001+5AFDB002.F6.230.100+14._T._T.C+D.V._T..USD")
+def oecd_crs():
+    """OECD Creditor Reporting System: energy (sector 230) commitments and disbursements to Sub-Saharan Africa, US$ m current."""
+    t = get(CRS_URL, timeout=300, params={"startPeriod": "2015", "dimensionAtObservation": "AllDimensions", "format": "csvfile"}).text
+    out = {"wb": {"C": {}, "D": {}}, "af": {"C": {}, "D": {}}}
+    for r in csv.DictReader(io.StringIO(t)):
+        b = "wb" if r["DONOR"].startswith("5WB") else "af"
+        d = out[b][r["FLOW_TYPE"]]
+        d[r["TIME_PERIOD"]] = round(d.get(r["TIME_PERIOD"], 0) + float(r["OBS_VALUE"] or 0) * 10 ** (int(r.get("UNIT_MULT") or 6) - 6), 1)
+    if not out["wb"]["C"]: raise RuntimeError("no CRS rows")
+    return out
+
+def pct(a, b): return None if not b else round(100 * (a - b) / b, 1)
+def st(d, tol=10): return "unverified" if d is None else ("match" if abs(d) <= tol else "discrepancy")
+def build_checks(D):
+    C = []
+    m = D.get("m300", {}); w = m.get("wbg", {}); a = m.get("afdb", {})
+    def add(**k): C.append(k)
+    if w.get("connected") and w.get("projects"):
+        s = sum(p[2] for p in w["projects"]); d = pct(w["connected"], s)
+        add(area="Mission 300", claim="World Bank Group: people connected (headline)", mdb=w["connected"], mdbSrc="WBG Mission 300 Progress Portal, headline",
+            ind=s, indSrc=f"Sum of the {len(w['projects'])} project results on the same portal", unit="people", diff=d, status=st(d, 5),
+            note="Tests whether the headline adds up to the project-level results the Bank publishes. It does not test the project results themselves.")
+    if w.get("connected") and w.get("byFY"):
+        s = sum(x[1] for x in w["byFY"]) * 1e6; d = pct(w["connected"], s)
+        add(area="Mission 300", claim="World Bank Group: people connected (headline)", mdb=w["connected"], mdbSrc="WBG Mission 300 Progress Portal, headline",
+            ind=s, indSrc="Sum of the fiscal-year bars on the same portal (rounded to millions)", unit="people", diff=d, status=st(d, 5), note="Internal consistency.")
+    if a.get("connected") and a.get("ongrid") is not None:
+        s = (a.get("ongrid") or 0) + (a.get("offgrid") or 0) + (a.get("minigrid") or 0); d = pct(a["connected"], s)
+        add(area="Mission 300", claim="AfDB: people connected (headline)", mdb=a["connected"], mdbSrc=f"AfDB Mission 300 tracker, read {a.get('asof')}",
+            ind=s, indSrc="Sum of on-grid, off-grid and mini-grid on the same tracker", unit="people", diff=d, status=st(d, 5), note="Internal consistency.")
+    if a.get("connected") and a.get("connHH"):
+        r = a["connected"] / a["connHH"]
+        add(area="Mission 300", claim="AfDB: people counted per household connection", mdb=round(r, 1), mdbSrc="AfDB tracker: people connected ÷ household connections",
+            ind="3.5–6.5", indSrc="Plausible range for average household size in Sub-Saharan Africa (UN DESA household size data)", unit="people per connection", diff=None,
+            status="match" if 3.5 <= r <= 6.5 else "discrepancy",
+            note="Business and public connections are a small share. A ratio well above household size would suggest people are counted generously.")
+    crs = D.get("crs")
+    for b, nm, ind in (("wb", "World Bank (IDA + IBRD)", "Projects API (sector percentages × commitment, by approval year)"), ("af", "AfDB Group (AfDB + ADF)", "AfDB IATI reports (energy CRS codes, by activity start year)")):
+        if not crs: break
+        yrs = D.get(b, {}).get("years", {}); oc = crs[b]["C"]
+        both = sorted(y for y in yrs if y in oc and sum(yrs[y][:5]) > 0)
+        if both:
+            tr = sum(sum(yrs[y][:5]) for y in both); oe = sum(oc[y] for y in both); d = pct(tr, oe)
+            add(area="Energy finance", claim=f"{nm}: energy commitments to Sub-Saharan Africa, {both[0]}–{both[-1]}", mdb=round(tr), mdbSrc=f"Bank's own data: {ind}",
+                ind=round(oe), indSrc="OECD Creditor Reporting System, sector 230 Energy, ODA + other official flows, commitments", unit="US$ m", diff=d, status=st(d),
+                note="Year-by-year figures differ because the bank and the OECD date commitments differently; the multi-year total is the fair test. The OECD figure covers concessional and non-concessional sovereign flows; private-sector loans may be reported differently.",
+                years={y: [round(sum(yrs[y][:5])), round(oc[y])] for y in both})
+        cs, ds = sum(crs[b]["C"].values()), sum(crs[b]["D"].values())
+        if cs:
+            add(area="Energy finance", claim=f"{nm}: share of energy commitments actually disbursed, 2015 on", mdb=None, mdbSrc="",
+                ind=round(100 * ds / cs), indSrc="OECD CRS: disbursements ÷ commitments, same years", unit="%", diff=None, status="info",
+                note="Approvals are not money spent. Disbursements lag commitments by several years, so this ratio is a pace indicator, not a verdict.")
+    if not AMT_CHK:   # AfDB pull failed this week: keep last week's project-amount findings
+        C += [c for c in (D.get("checks") or []) if c.get("area") == "Project amounts"]
+    for b, aid, t, iati, doc, url in AMT_CHK:
+        d = pct(iati, doc)
+        if d is not None and abs(d) > 10:
+            add(area="Project amounts", claim=f"AfDB: {t}", mdb=iati, mdbSrc="AfDB IATI report (energy share)", ind=doc, indSrc="Project's own page or appraisal report", url=url,
+                unit="US$ m", diff=d, status="discrepancy", note="The tracker uses the amount from the project documents.")
+    mf = ROOT / "manual" / "independent_checks.csv"
+    if mf.exists():
+        for r in csv.DictReader(mf.open(encoding="utf-8")):
+            try:
+                mv, iv = float(r["mdb_value"]), float(r["independent_value"]); d = pct(mv, iv)
+            except Exception:
+                mv, iv, d = r.get("mdb_value"), r.get("independent_value"), None
+            add(area=r.get("area") or "Other", claim=r["claim"], mdb=mv, mdbSrc=r.get("mdb_source", ""), ind=iv, indSrc=r.get("independent_source", ""), url=r.get("url", ""),
+                unit=r.get("unit", ""), diff=d, status=(r.get("status") or st(d)), note=f"{r.get('note','')} Checked by {r.get('checked_by','')} on {r.get('checked_on','')}.".strip())
+    return C
+
 # ---------------- assemble ----------------
 def main():
     prev = json.loads(OUT.read_text()) if OUT.exists() else {}
@@ -506,6 +584,9 @@ def main():
         D["ctryFin"] = {k: [round(a), round(b), round(c)] for k, (a, b, c) in cf.items()}
         meta["verify"] = {"updated": TODAY, "ok": True}
         D["verify"] = dict(asof=TODAY, **{("wb" if k == "World Bank" else "af"): v for k, v in V.items()})
+    crs = run("oecdCrs", oecd_crs)
+    if crs: D["crs"] = crs
+    D["checks"] = build_checks(D); D["checksAsof"] = TODAY
     # derived blocks
     fos = (D.get("_wbFossil") or []) + (D.get("_afFossil") or [])
     D["fossil"] = sorted(fos, key=lambda r: -r[4])[:60]
