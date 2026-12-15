@@ -53,8 +53,13 @@ def read_tile(year, h, v, token, files):
     with tempfile.NamedTemporaryFile(suffix=".h5") as tmp:
         with requests.get(f"{BASE}/{year}/001/{name}", headers={**UA, "Authorization": f"Bearer {token}"}, stream=True, timeout=600) as r:
             r.raise_for_status()
-            for chunk in r.iter_content(1 << 20): tmp.write(chunk)
+            first = b""
+            for chunk in r.iter_content(1 << 20):
+                if not first: first = chunk[:400]
+                tmp.write(chunk)
         tmp.flush()
+        if not first.startswith(b"\x89HDF"):
+            raise RuntimeError(f"not an HDF5 file: status {r.status_code}, url {r.url.split('?')[0]}, history {[h.status_code for h in r.history]}, type {r.headers.get('content-type')}, starts {first[:300]!r}")
         with h5py.File(tmp.name, "r") as f:
             d = f[FIELD]; a = d[()].astype("float32")
             fill = d.attrs.get("_FillValue"); sc = d.attrs.get("scale_factor"); off = d.attrs.get("add_offset")
