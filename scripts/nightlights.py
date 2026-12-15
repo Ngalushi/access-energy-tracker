@@ -47,11 +47,19 @@ def tiles_for(rings):
                 t.add((h, v))
     return t
 
+class EDSession(requests.Session):
+    """Keep the Earthdata token on redirects between LAADS and Earthdata Login (requests drops it by default)."""
+    HOSTS = ("ladsweb.modaps.eosdis.nasa.gov", "urs.earthdata.nasa.gov")
+    def rebuild_auth(self, prepared, response):
+        host = requests.utils.urlparse(prepared.url).hostname
+        if host not in self.HOSTS: prepared.headers.pop("Authorization", None)
+S = EDSession()
+
 def read_tile(year, h, v, token, files):
     name = next((f for f in files if f".h{h:02d}v{v:02d}." in f), None)
     if not name: return None
     with tempfile.NamedTemporaryFile(suffix=".h5") as tmp:
-        with requests.get(f"{BASE}/{year}/001/{name}", headers={**UA, "Authorization": f"Bearer {token}"}, stream=True, timeout=600) as r:
+        with S.get(f"{BASE}/{year}/001/{name}", headers={**UA, "Authorization": f"Bearer {token}"}, stream=True, timeout=600) as r:
             r.raise_for_status()
             first = b""
             for chunk in r.iter_content(1 << 20):
