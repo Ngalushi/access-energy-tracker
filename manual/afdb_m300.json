@@ -1,6 +1,6 @@
 {
   "_how_to_update": "Open the AfDB Mission 300 Progress Tracker (mapafrica.afdb.org, Mission 300 page). Copy the headline figures below, set asof to today's date (YYYY-MM-DD), and commit. The dashboard uses these numbers whenever they are newer than the last automatic read. Numbers only, no commas.",
-  "asof": "2026-11-25",
+  "asof": "2026-12-28",
   "connected": 8762476,
   "expected": 39990734,
   "projects": 85,
