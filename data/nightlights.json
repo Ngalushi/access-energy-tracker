@@ -1,0 +1,263 @@
+{
+ "asof": "2026-12-28",
+ "product": "NASA Black Marble VNP46A4 (annual, snow-free, all angles), collection 5200",
+ "base": 2023,
+ "latest": 2025,
+ "dark": 0.5,
+ "lit": 1.0,
+ "ctry": {
+  "ZMB": {
+   "sol0": 174294,
+   "sol1": 132094,
+   "lit0": 23919,
+   "lit1": 21898,
+   "newlit": 302,
+   "newlitKm2": 63,
+   "px": 3622509,
+   "solChg": -24.2,
+   "litChg": -8.4
+  },
+  "UGA": {
+   "sol0": 96732,
+   "sol1": 144340,
+   "lit0": 15530,
+   "lit1": 23189,
+   "newlit": 222,
+   "newlitKm2": 48,
+   "px": 1130036,
+   "solChg": 49.2,
+   "litChg": 49.3
+  },
+  "TGO": {
+   "sol0": 56242,
+   "sol1": 68824,
+   "lit0": 8684,
+   "lit1": 10939,
+   "newlit": 62,
+   "newlitKm2": 13,
+   "px": 269236,
+   "solChg": 22.4,
+   "litChg": 26.0
+  },
+  "TZA": {
+   "sol0": 272769,
+   "sol1": 355381,
+   "lit0": 42687,
+   "lit1": 54423,
+   "newlit": 596,
+   "newlitKm2": 127,
+   "px": 4437203,
+   "solChg": 30.3,
+   "litChg": 27.5
+  },
+  "SLE": {
+   "sol0": 7098,
+   "sol1": 8218,
+   "lit0": 1637,
+   "lit1": 1954,
+   "newlit": 86,
+   "newlitKm2": 18,
+   "px": 338655,
+   "solChg": 15.8,
+   "litChg": 19.4
+  },
+  "RWA": {
+   "sol0": 49033,
+   "sol1": 59199,
+   "lit0": 8046,
+   "lit1": 10054,
+   "newlit": 473,
+   "newlitKm2": 101,
+   "px": 118325,
+   "solChg": 20.7,
+   "litChg": 25.0
+  },
+  "NGA": {
+   "sol0": 1037545,
+   "sol1": 1415930,
+   "lit0": 136652,
+   "lit1": 179836,
+   "newlit": 3877,
+   "newlitKm2": 828,
+   "px": 4310207,
+   "solChg": 36.5,
+   "litChg": 31.6
+  },
+  "NER": {
+   "sol0": 51371,
+   "sol1": 64865,
+   "lit0": 6518,
+   "lit1": 8033,
+   "newlit": 459,
+   "newlitKm2": 95,
+   "px": 5792469,
+   "solChg": 26.3,
+   "litChg": 23.2
+  },
+  "MOZ": {
+   "sol0": 178011,
+   "sol1": 207229,
+   "lit0": 22928,
+   "lit1": 25104,
+   "newlit": 415,
+   "newlitKm2": 85,
+   "px": 3867651,
+   "solChg": 16.4,
+   "litChg": 9.5
+  },
+  "MLI": {
+   "sol0": 85399,
+   "sol1": 64329,
+   "lit0": 11664,
+   "lit1": 11259,
+   "newlit": 199,
+   "newlitKm2": 42,
+   "px": 6151802,
+   "solChg": -24.7,
+   "litChg": -3.5
+  },
+  "MWI": {
+   "sol0": 40985,
+   "sol1": 42768,
+   "lit0": 7354,
+   "lit1": 7631,
+   "newlit": 69,
+   "newlitKm2": 14,
+   "px": 573575,
+   "solChg": 4.4,
+   "litChg": 3.8
+  },
+  "MDG": {
+   "sol0": 21157,
+   "sol1": 20368,
+   "lit0": 4255,
+   "lit1": 4047,
+   "newlit": 28,
+   "newlitKm2": 6,
+   "px": 2940813,
+   "solChg": -3.7,
+   "litChg": -4.9
+  },
+  "LBR": {
+   "sol0": 10519,
+   "sol1": 14241,
+   "lit0": 2238,
+   "lit1": 3014,
+   "newlit": 40,
+   "newlitKm2": 9,
+   "px": 448571,
+   "solChg": 35.4,
+   "litChg": 34.7
+  },
+  "KEN": {
+   "sol0": 333703,
+   "sol1": 337604,
+   "lit0": 48873,
+   "lit1": 54613,
+   "newlit": 169,
+   "newlitKm2": 36,
+   "px": 2773233,
+   "solChg": 1.2,
+   "litChg": 11.7
+  },
+  "GIN": {
+   "sol0": 45180,
+   "sol1": 64994,
+   "lit0": 7103,
+   "lit1": 10238,
+   "newlit": 611,
+   "newlitKm2": 129,
+   "px": 1160465,
+   "solChg": 43.9,
+   "litChg": 44.1
+  },
+  "GMB": {
+   "sol0": 12214,
+   "sol1": 19622,
+   "lit0": 2267,
+   "lit1": 3045,
+   "newlit": 8,
+   "newlitKm2": 2,
+   "px": 49396,
+   "solChg": 60.7,
+   "litChg": 34.3
+  },
+  "ETH": {
+   "sol0": 120347,
+   "sol1": 208447,
+   "lit0": 16217,
+   "lit1": 22688,
+   "newlit": 614,
+   "newlitKm2": 130,
+   "px": 5337442,
+   "solChg": 73.2,
+   "litChg": 39.9
+  },
+  "CIV": {
+   "sol0": 444727,
+   "sol1": 444033,
+   "lit0": 66684,
+   "lit1": 71786,
+   "newlit": 1555,
+   "newlitKm2": 331,
+   "px": 1515350,
+   "solChg": -0.2,
+   "litChg": 7.7
+  },
+  "COD": {
+   "sol0": 157908,
+   "sol1": 281871,
+   "lit0": 19787,
+   "lit1": 23015,
+   "newlit": 2186,
+   "newlitKm2": 469,
+   "px": 10921707,
+   "solChg": 78.5,
+   "litChg": 16.3
+  },
+  "TCD": {
+   "sol0": 46776,
+   "sol1": 50018,
+   "lit0": 5025,
+   "lit1": 5476,
+   "newlit": 177,
+   "newlitKm2": 36,
+   "px": 6153458,
+   "solChg": 6.9,
+   "litChg": 9.0
+  },
+  "CMR": {
+   "sol0": 118005,
+   "sol1": 123819,
+   "lit0": 14083,
+   "lit1": 17872,
+   "newlit": 101,
+   "newlitKm2": 21,
+   "px": 2182477,
+   "solChg": 4.9,
+   "litChg": 26.9
+  },
+  "BDI": {
+   "sol0": 10208,
+   "sol1": 13283,
+   "lit0": 1630,
+   "lit1": 2114,
+   "newlit": 34,
+   "newlitKm2": 7,
+   "px": 126983,
+   "solChg": 30.1,
+   "litChg": 29.7
+  },
+  "BEN": {
+   "sol0": 53262,
+   "sol1": 66208,
+   "lit0": 9583,
+   "lit1": 12412,
+   "newlit": 59,
+   "newlitKm2": 12,
+   "px": 551050,
+   "solChg": 24.3,
+   "litChg": 29.5
+  }
+ }
+}
