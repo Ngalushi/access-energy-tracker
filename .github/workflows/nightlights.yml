@@ -22,10 +22,6 @@ jobs:
         with:
           python-version: "3.12"
       - run: pip install requests numpy h5py matplotlib
-      - name: Check the NASA token (prints no secrets)
-        env:
-          EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
-        run: python scripts/nl_diag.py
       - name: Compute night-time lights by country
         env:
           EARTHDATA_TOKEN: ${{ secrets.EARTHDATA_TOKEN }}
