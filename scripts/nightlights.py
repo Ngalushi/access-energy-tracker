@@ -60,7 +60,9 @@ def read_tile(year, h, v, token, files):
     if not name: return None
     with tempfile.NamedTemporaryFile(suffix=".h5") as tmp:
         with S.get(f"{BASE}/{year}/001/{name}", headers={**UA, "Authorization": f"Bearer {token}"}, stream=True, timeout=600) as r:
-            r.raise_for_status()
+            if r.status_code >= 400:
+                body = r.text[:600].replace(token, "<token>")
+                raise RuntimeError(f"download refused: {r.status_code} at {r.url.split('?')[0]}; history {[ (h.status_code, h.url.split('?')[0]) for h in r.history]}; body: {body}")
             first = b""
             for chunk in r.iter_content(1 << 20):
                 if not first: first = chunk[:400]
@@ -77,8 +79,11 @@ def read_tile(year, h, v, token, files):
     return a
 
 def main(force=False):
-    token = os.environ.get("EARTHDATA_TOKEN")
+    raw = os.environ.get("EARTHDATA_TOKEN") or ""
+    token = raw.strip().strip('"').strip("'")
+    if token.lower().startswith("bearer "): token = token[7:].strip()
     if not token: sys.exit("EARTHDATA_TOKEN not set")
+    print(f"token: length {len(token)}, parts {len(token.split('.'))}, trimmed {len(raw) - len(token)} characters")
     D = json.loads((ROOT / "data.json").read_text())
     SSA = {r["name"]: r["iso"] for r in D["rows"]}
     claims = {}
