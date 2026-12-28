@@ -136,7 +136,7 @@ def wb_projects():
             if sec(p, 1).get("Name"): c[1] += 1
     good = [y for y, (n, s) in coverage.items() if n and s / n >= 0.8]
     last = max(good) if good else "2023"
-    years, ctry, fossil, accp = {}, {}, [], []
+    years, ctry, fossil, accp, bysec = {}, {}, [], [], {}
     for p in allp:
         y = (p.get("boardapprovaldate") or "")[:4]
         if not ("2015" <= y <= last) or p.get("status") == "Dropped": continue
@@ -146,7 +146,9 @@ def wb_projects():
         for i in range(1, 6):
             s = sec(p, i)
             k = wb_cat(s.get("Name") or "")
-            if k is not None: e[k] += T * (s.get("Percent") or 0) / 100
+            if k is not None:
+                e[k] += T * (s.get("Percent") or 0) / 100
+                bysec[s.get("Name")] = bysec.get(s.get("Name"), 0) + T * (s.get("Percent") or 0) / 100
         es = sum(e)
         if not es: continue
         th = wb_access_theme(p["id"])
@@ -169,7 +171,7 @@ def wb_projects():
             fossil.append(["World Bank", p["project_name"], p.get("countryshortname"), int(y), round(e[1]/1e6), kind, st])
     years = {y: [round(v/1e6) for v in vals] for y, vals in sorted(years.items())}
     cov = {y: round(100*s/n) for y, (n, s) in sorted(coverage.items())}
-    return dict(years=years, last=last, coverage=cov, themeCoded=THEME_N["ok"], themeFallback=THEME_N["fallback"], ctry={k: round(v/1e6) for k, v in ctry.items()}), fossil, accp
+    return dict(years=years, last=last, coverage=cov, themeCoded=THEME_N["ok"], themeFallback=THEME_N["fallback"], ctry={k: round(v/1e6) for k, v in ctry.items()}, bySector={k: round(v/1e6) for k, v in sorted(bysec.items(), key=lambda kv: -kv[1])}), fossil, accp
 
 # ---------------- AfDB via IATI (d-portal) ----------------
 def af_cls(t):
@@ -313,6 +315,47 @@ def climatewatch():
         except Exception: cn = None
         res[c] = dict(ndc=o.get("submission") or "No Document Submitted", btr=bool(o.get("btr")) and "No Document" not in str(o.get("btr")), cn=cn)
     return res
+
+def income_groups():
+    """World Bank income classification for each SSA country."""
+    j = get("https://api.worldbank.org/v2/country", params={"format": "json", "per_page": 400}).json()
+    want = {c[0] for c in SSA}
+    return {c["id"]: c["incomeLevel"]["value"] for c in j[1] if c["id"] in want}
+
+NDC_DOCS = ["third_ndc", "second_ndc", "revised_first_ndc", "first_ndc", "indc"]
+NDC_ACC = re.compile(r"access to (?:modern |clean |reliable |affordable |sustainable |improved )*(?:electricity|energy|power|clean cooking|cooking)|(?:energy|electricity) access|universal access to (?:electricity|energy|modern energy|clean)|rural electrification|household electrification|electrification rate|clean cooking|cleaner cooking|improved (?:cook ?stoves|stoves)|efficient (?:cook ?stoves|stoves)|solar home systems?|mini-?grids?|off-grid|households? (?:connected|connections)|acc[eè]s (?:à|a) l['’ ]?(?:[ée]lectricit[ée]|[ée]nergie)|[ée]lectrification rurale|cuisson propre|foyers am[ée]lior[ée]s|acesso (?:à|a) (?:energia|electricidade|eletricidade)", re.I)
+def ndc_access():
+    """Reads the text of each country's latest NDC (Climate Watch) and screens it for energy access.
+    'mentioned' is automatic; 'target' (linked to an access target) needs a quote in manual/ndc_access.csv."""
+    from concurrent.futures import ThreadPoolExecutor
+    man = {}
+    try:
+        for r in csv.DictReader(open(ROOT / "manual" / "ndc_access.csv", encoding="utf-8")): man[r["iso"]] = r
+    except FileNotFoundError: pass
+    def one(c):
+        try:
+            a = get(f"https://www.climatewatchdata.org/api/v1/ndcs/{c}/text", timeout=120).json()
+        except Exception:
+            return c, None
+        d = None
+        for t in NDC_DOCS:
+            d = next((x for x in a if x.get("document_type") == t and x.get("language") == "EN"), None) or next((x for x in a if x.get("document_type") == t), None)
+            if d: break
+        if not d: return c, dict(lvl=None, doc=None)
+        txt = re.sub(r"\s+", " ", __import__("html").unescape(re.sub(r"<[^>]+>", " ", d.get("html") or "")))
+        hits = [m.group(0) for m in NDC_ACC.finditer(txt)]
+        out = dict(lvl="mentioned" if hits else "none", doc=d["document_type"], n=len(hits))
+        m = man.get(c)
+        if m and m.get("level") == "target":
+            if m.get("document") == d["document_type"]:
+                out.update(lvl="target", q=m.get("quote", ""), by=m.get("checked_by", ""), on=m.get("checked_on", ""))
+            else:
+                out["note"] = "A newer NDC has been published since the access target was recorded; review pending."
+        return c, out
+    with ThreadPoolExecutor(6) as ex:
+        res = dict(ex.map(one, [c[0] for c in SSA]))
+    if sum(1 for v in res.values() if v) < 30: raise RuntimeError("Climate Watch NDC text unavailable for most countries")
+    return {k: v for k, v in res.items() if v}
 
 # ---------------- AfDB Mission 300 tracker ----------------
 def afdb_m300():
@@ -528,6 +571,10 @@ def main():
     if af: D["af"], D["_afFossil"], D["_afAcc"], D["gaps"] = af
     cw = run("climateWatch", climatewatch)
     if cw: D["ndc"] = cw
+    na = run("ndcAccess", ndc_access)
+    if na: D["ndcAcc"] = na
+    ig = run("incomeGroups", income_groups)
+    if ig: D["income"] = ig
     ck = D.setdefault("cook", {})
     cw_ = run("cookWdi", cook_wdi)
     if cw_: ck["trend"], ck["ctry"] = cw_
