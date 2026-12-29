@@ -177,6 +177,7 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></section>
 
 <section class="band alt" id="finance"><div class="wrap">
+<p class="eyebrow">Finance</p>
 <h2 id="hFin"></h2>
 <div class="g73">
 <div class="card">
@@ -200,6 +201,7 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></section>
 
 <section class="band" id="m300"><div class="wrap">
+<p class="eyebrow">Mission 300</p>
 <h2 id="hM3"></h2>
 <div class="kpis" id="m3k" style="margin-top:0;color:var(--ink)"></div>
 <div class="g73" style="margin-top:20px">
@@ -230,6 +232,7 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></div></section>
 
 <section class="band alt" id="watch"><div class="wrap">
+<p class="eyebrow">Watchlists</p>
 <h2>Fossil-fuel watchlist and access flagships</h2>
 <div class="seg" role="group" aria-label="Which projects to show" id="wv"><button aria-pressed="true" data-v="a">All projects</button><button aria-pressed="false" data-v="v">Checked against documents only</button></div>
 <p class="small" id="wvn"></p>
@@ -241,6 +244,7 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></div></section>
 
 <section class="band" id="countries"><div class="wrap">
+<p class="eyebrow">Countries</p>
 <h2>Country explorer: 48 Sub-Saharan countries</h2>
 <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><input type="search" id="q" placeholder="Search a country" aria-label="Search a country" style="margin:0">
 <label class="small" for="ndcf" style="margin:0">NDC and energy access</label><select id="ndcf" style="font:16px Inter;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)"><option value="">All countries</option><option value="none">No mention</option><option value="mentioned">Mentioned</option><option value="target">Linked to an access target</option></select></div>
@@ -250,6 +254,7 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></section>
 
 <section class="band alt" id="scorecards"><div class="wrap">
+<p class="eyebrow">Scorecards</p>
 <h2 id="hSc">Country scorecards: energy access and Mission 300</h2>
 <div class="gap" style="margin:0 0 16px"><b>Preview for discussion, not for publication</b>Draft method and weights, to be tested with ACCESS members. Finance indicators include bank-reported figures still pending review against project documents. Each country is scored against the pace it needs to reach 2030, not only against other countries. Indicators with no data are left out and the score is scaled to the rest.</div>
 <p class="disc">Based on public data, targets and commitments. It does not assess implementation.</p>
@@ -272,6 +277,7 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></section>
 
 <section class="band" id="ndc"><div class="wrap">
+<p class="eyebrow">NDCs</p>
 <h2><span id="n3"></span> of 54 African countries have submitted a 2025 NDC; <span id="nb"></span> have filed a first transparency report</h2>
 <div class="g73">
 <div class="card"><div class="tiles" id="tiles"></div>
@@ -294,6 +300,7 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></section>
 
 <section class="band alt" id="checks"><div class="wrap">
+<p class="eyebrow">MDB checks</p>
 <h2>Checking the banks' own figures</h2>
 <p style="max-width:820px">Headline numbers published by the World Bank and AfDB are not taken at face value. Each week the tracker tests them against the banks' own project-level data, against an independent source (the OECD Creditor Reporting System, which governments and banks report to) and against documents ACCESS has read. A gap of more than 10% (5% for internal sums) is flagged.</p>
 <div class="kpis" id="chkk"></div>
@@ -303,12 +310,14 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 </div></section>
 
 <section class="band" id="gaps"><div class="wrap">
+<p class="eyebrow">Data gaps</p>
 <h2>What we could not see: data gaps that are themselves an accountability finding</h2>
 <div class="g2" id="gapbox"></div>
 </div></section>
 
 <section class="band" id="methodology"><div class="wrap">
-<h2>Methodology</h2>
+<p class="eyebrow">Methodology</p>
+<h2>How the figures are built and checked</h2>
 <div class="g2"><div>
 <h3>What is measured</h3>
 <p><b>Electricity access</b> is the share of people whose home has an electricity connection of any kind (grid, mini-grid or solar home system), from household surveys compiled by the World Bank for Tracking SDG 7. <b>Clean cooking</b> is the share whose main cooking fuel is electricity, gas, solar or alcohol. The two are tracked separately because a home with power often still cooks with wood or charcoal. Cooking quality uses ESMAP's Multi-Tier Framework, where Tier 3 and above counts as modern cooking.</p>
@@ -332,7 +341,8 @@ a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px soli
 <p><b>What the labels mean.</b> <b>Confirmed:</b> Read from the project documents, with an ACCESS reviewer's sign-off recorded in the register. <b>Checked:</b> Read from the project documents by the AI assistant, with the source link kept in the verification register; awaiting the next weekly ACCESS review. <b>Bank-reported, review pending:</b> This figure comes from the bank's own published data. It has not yet been checked against project documents, and its category comes from an automatic screen of the project title and the bank's own coding. NDC access labels follow the same rule: "Mentioned" is an automatic text screen, and each "Linked to an access target" quote was read by the AI from the NDC text.</p>
 </div></div></div></section>
 <section class="band alt" id="sources"><div class="wrap">
-<h2>Sources and data status</h2>
+<p class="eyebrow">Sources and status</p>
+<h2>Where every figure comes from, and when it was last refreshed</h2>
 <div class="g2"><div>
 <h3>Data status</h3><div class="scroll"><table><thead><tr><th>Source</th><th>Last refreshed</th><th>Status</th></tr></thead><tbody id="status"></tbody></table></div>
 <p class="small">The data refreshes automatically every Monday at 07:00 Nairobi time. If a source fails, the last good data stays on the page and the failure shows here.</p>
