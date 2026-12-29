@@ -80,6 +80,11 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 .method .pts{display:block;font:600 13px Inter,sans-serif;color:var(--or2);margin-top:2px}
 #lgcard{display:flex;flex-direction:column}#lgscroll{flex:1 1 0;min-height:420px;overflow-y:auto}
 @media(max-width:900px){#lgscroll{flex:none;max-height:520px}}
+body:not([data-page=home]) header.top{display:none}
+section.band{display:none}section.band.on{display:block;min-height:70vh}
+nav.scroll a[aria-current=page]{background:var(--band);color:#fff}
+.tiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.tiles2 a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}.tiles2 a:hover{border-color:var(--teal)}.tiles2 b{display:block;font:700 15px Montserrat,sans-serif}.tiles2 span{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+@media print{section.band{display:none!important}section.band.on{display:block!important}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(c.closest('table').tHead?.rows[c.closest('table').tHead.rows.length-1]||c.closest('table').rows[0]).cells[i]?.textContent.replace(' ↕','')||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -90,12 +95,27 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 <p id="lead"></p>
 <div class="kpis" id="kpis"></div>
 </div></header>
-<nav class="scroll" aria-label="Sections"><a href="#access">Electricity access</a><a href="#cooking">Clean cooking</a><a href="#ecook">E-cooking</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#scorecards">Scorecards</a><a href="#ndc">NDCs</a><a href="#checks">MDB checks</a><a href="#gaps">Data gaps</a><a href="#sources">Sources and status</a></nav>
+<nav class="scroll" aria-label="Pages"><a href="#home">Home</a><a href="#access">Electricity access</a><a href="#cooking">Clean cooking</a><a href="#ecook">E-cooking</a><a href="#finance">Finance</a><a href="#m300">Mission 300</a><a href="#watch">Watchlists</a><a href="#countries">Countries</a><a href="#scorecards">Scorecards</a><a href="#ndc">NDCs</a><a href="#checks">MDB checks</a><a href="#gaps">Data gaps</a><a href="#methodology">Methodology</a><a href="#sources">Sources and status</a></nav>
+<section class="band" id="home"><div class="wrap">
+<div class="g73" style="align-items:start">
+<div><h2 style="margin-top:0">What this tracker does</h2>
+<p>ACCESS, the Alliance of Civil Society Organisations for Clean Energy Access, tracks whether the money and promises made for Sub-Saharan Africa since the 2015 Paris Agreement are reaching the people who still live without electricity or clean cooking. It follows the World Bank and the African Development Bank, the two lenders behind Mission 300, the goal of connecting 300 million Africans to electricity by 2030.</p>
+<p>Every figure comes from public data: the banks' own project records, the World Bank's access statistics, WHO, ESMAP surveys, the OECD, NASA satellite data and Climate Watch. The data refreshes every Monday, and ACCESS staff review every project entry each week.</p>
+<h3 style="margin-top:22px">Explore the tracker</h3>
+<div class="tiles2" id="homeLinks"></div></div>
+<div><div class="card"><h3>Key findings this week</h3><ul id="homeFind" style="margin:6px 0 0;padding-left:20px"></ul></div>
+<div class="card" style="margin-top:16px"><h3>How to read the labels</h3>
+<p style="margin:6px 0"><span class="pill vC">Confirmed</span> Read from the bank's project documents and reviewed by ACCESS.</p>
+<p style="margin:6px 0"><span class="pill vK">Checked</span> Read from the project documents, awaiting the next weekly ACCESS review.</p>
+<p style="margin:6px 0"><span class="pill vU">Bank-reported, review pending</span> The bank's own published figure, not yet checked against project documents.</p>
+<p class="small">More in the <a href="#methodology">Methodology</a>.</p></div>
+<div class="card" style="margin-top:16px"><h3>Data status</h3><p class="small" id="homeUpd" style="margin:4px 0 0"></p></div></div>
+</div></div></section>
 
 <section class="band" id="access"><div class="wrap">
 <p class="eyebrow">Electricity access</p>
 <h2 id="hAcc"></h2>
-<p class="measures"><b>What this measures:</b> the share of people whose home has an electricity connection of any kind: the grid, a mini-grid or a solar home system. It comes from household surveys and does not show how reliable or affordable that power is, or how many hours a day it runs. Clean cooking is measured separately, on its own page below.</p>
+<p class="measures"><b>What this measures:</b> The share of people whose home has an electricity connection of any kind: the grid, a mini-grid or a solar home system. It comes from household surveys and does not show how reliable or affordable that power is, or how many hours a day it runs. Clean cooking is measured separately, on its own page below.</p>
 <div class="kpis" id="acck" style="margin-top:0;color:var(--ink)"></div>
 <div class="g73" style="margin-top:20px">
 <div class="card"><h3>Electricity access, Sub-Saharan Africa, urban vs rural</h3><div class="fig"><svg id="s1" role="img" aria-label="Line chart of SSA electricity access rates since 2015"></svg></div>
@@ -108,7 +128,7 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 <section class="band alt" id="cooking"><div class="wrap">
 <p class="eyebrow">Clean cooking</p>
 <h2 id="hCk">Clean cooking</h2>
-<p class="measures"><b>What this measures:</b> the share of people whose main cooking fuel is clean: electricity, gas (LPG, biogas, natural gas), solar or alcohol. It is a separate goal from electricity access: many homes with power still cook with wood or charcoal. The Multi-Tier Framework surveys below go further and grade the whole cooking experience from Tier 0 to Tier 5.</p>
+<p class="measures"><b>What this measures:</b> The share of people whose main cooking fuel is clean: electricity, gas (LPG, biogas, natural gas), solar or alcohol. It is a separate goal from electricity access: many homes with power still cook with wood or charcoal. The Multi-Tier Framework surveys below go further and grade the whole cooking experience from Tier 0 to Tier 5.</p>
 <p id="ckLead"></p>
 <div class="kpis" id="ckk" style="margin-top:0;color:var(--ink)"></div>
 <div class="g73" style="margin-top:20px">
@@ -140,7 +160,7 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 <section class="band" id="ecook"><div class="wrap">
 <p class="eyebrow">E-cooking: focus countries</p>
 <h2 id="hEc">Cooking with electricity</h2>
-<p class="measures"><b>What this shows:</b> how far cooking with electricity has got in the tracker's focus countries, the 35 Sub-Saharan countries with a Mission 300 National Energy Compact, and the size of the switch still needed. E-cooking depends on two things this page puts side by side: a power connection, and households actually cooking with it.</p>
+<p class="measures"><b>What this shows:</b> How far cooking with electricity has got in the tracker's focus countries, the 35 Sub-Saharan countries with a Mission 300 National Energy Compact, and the size of the switch still needed. E-cooking depends on two things this page puts side by side: a power connection, and households actually cooking with it.</p>
 <div class="kpis" id="eck" style="margin-top:0;color:var(--ink)"></div>
 <div class="g2" style="margin-top:20px">
 <div class="card"><h3>The scale-up challenge</h3><div class="bars" id="ecbars"></div><p id="ecP"></p><p class="small" id="ecsrc"></p></div>
@@ -197,11 +217,11 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 <p class="small" id="csrc"></p></div>
 <div class="card"><h3>Questions for the World Bank and AfDB</h3>
 <ul>
-<li><b>Quality of connection:</b> how many World Bank Group connections are grid, mini-grid or solar kits, and at what service tier? AfDB now publishes an on-grid and off-grid split; the World Bank headline does not.</li>
-<li><b>Verified or estimated:</b> both banks convert connections to people with household-size multipliers. Will verified household numbers be published alongside?</li>
-<li><b>Credit for old money:</b> both trackers count results from projects approved before Mission 300 began in 2023. How much of the total comes from them?</li>
-<li><b>Clean cooking:</b> compacts include clean cooking, but the 300 m target is electricity only. Where is the cooking target and the money for it?</li>
-<li><b>One tracker:</b> the two banks report on different platforms and dates. Will they publish one joint, downloadable dataset?</li>
+<li><b>Quality of connection:</b> How many World Bank Group connections are grid, mini-grid or solar kits, and at what service tier? AfDB now publishes an on-grid and off-grid split; the World Bank headline does not.</li>
+<li><b>Verified or estimated:</b> Both banks convert connections to people with household-size multipliers. Will verified household numbers be published alongside?</li>
+<li><b>Credit for old money:</b> Both trackers count results from projects approved before Mission 300 began in 2023. How much of the total comes from them?</li>
+<li><b>Clean cooking:</b> Compacts include clean cooking, but the 300 m target is electricity only. Where is the cooking target and the money for it?</li>
+<li><b>One tracker:</b> The two banks report on different platforms and dates. Will they publish one joint, downloadable dataset?</li>
 </ul></div>
 </div></div></section>
 
@@ -211,7 +231,7 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 <p class="small" id="wvn"></p>
 <div class="g2">
 <div class="card"><h3>Largest fossil-coded commitments, SSA, since 2015</h3><div class="scroll"><table class="stack"><thead><tr><th>Lender</th><th>Project</th><th>Year</th><th class="n">US$ m</th><th>Type</th></tr></thead><tbody id="fos"></tbody></table></div>
-<p class="small">Each project is labelled Confirmed, Checked or Bank-reported, review pending (see Sources and method). Budget-support loans whose "Oil and Gas" tag reflects policy reform are classed as policy, not fossil. Amounts for checked AfDB projects come from the project page, converted from Units of Account to US$. Guarantees are listed at face value.</p></div>
+<p class="small">Each project is labelled Confirmed, Checked or Bank-reported, review pending (see Methodology). Budget-support loans whose "Oil and Gas" tag reflects policy reform are classed as policy, not fossil. Amounts for checked AfDB projects come from the project page, converted from Units of Account to US$. Guarantees are listed at face value.</p></div>
 <div class="card"><h3>Largest access investments</h3><div class="scroll"><table class="stack"><thead><tr><th>Lender</th><th>Project</th><th>Year</th><th class="n">For access, US$ m</th><th class="n">Disbursed US$ m</th></tr></thead><tbody id="accp"></tbody></table></div>
 <p class="small">AfDB disbursements from IATI; World Bank disbursements are not in the projects API ("n/a"). "For access" is the part of each project that goes to new connections. For the World Bank it comes from the Bank's own "Access to Energy" theme coding; for checked AfDB projects, from the allocation in the project documents. Disbursements are the whole project.</p></div>
 </div></div></section>
@@ -271,8 +291,32 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 <div class="g2" id="gapbox"></div>
 </div></section>
 
+<section class="band" id="methodology"><div class="wrap">
+<h2>Methodology</h2>
+<div class="g2"><div>
+<h3>What is measured</h3>
+<p><b>Electricity access</b> is the share of people whose home has an electricity connection of any kind (grid, mini-grid or solar home system), from household surveys compiled by the World Bank for Tracking SDG 7. <b>Clean cooking</b> is the share whose main cooking fuel is electricity, gas, solar or alcohol. The two are tracked separately because a home with power often still cooks with wood or charcoal. Cooking quality uses ESMAP's Multi-Tier Framework, where Tier 3 and above counts as modern cooking.</p>
+<h3>Energy finance</h3>
+<p>World Bank commitments are the total IBRD/IDA amount of each project multiplied by its energy sub-sector shares, by board approval year; recent years are shown only once at least 80% of projects carry sector coding. AfDB commitments come from its IATI reports and are classified from project titles and, once checked, from the project documents. Each project is split into renewable generation, fossil fuels, grids, policy and enabling, and unclear or mixed. All amounts are current US$, not adjusted for inflation.</p>
+<h3>What counts as energy access</h3>
+<p>There is no bank or OECD code for access, so each project is judged against seven criteria adapted from the CAFOD/ODI methodology (after Oil Change International): new connections or clean cooking for low-income households; services for the poor such as clinics, schools and telecoms; reliability in areas serving the poor; affordability measures targeted at access; productive uses in energy-poor communities; grid extension to new peri-urban areas; and rural or off-grid solutions. Checked projects record which criteria they meet. Unchecked projects use a title screen for the same ideas until they are checked.</p>
+
+<h3>Checking the banks' figures</h3>
+<p>Every project is checked against the bank's own documents on a rolling weekly cycle, biggest and newest first. Headline Mission 300 figures are tested against the banks' project-level data, the OECD Creditor Reporting System, progress and completion reports, utility customer numbers and NASA night-time lights. A gap of more than 10% (5% for internal sums) is flagged as a discrepancy.</p>
+</div><div>
+<h3>Scorecards</h3>
+<p>Each country gets a score out of 100: electricity access 30 points, clean cooking 20, Mission 300 30, and finance and NDC 20, graded A (80 and above) to E (below 35). Indicators with no data are dropped and the score is scaled to the rest. Scores are based on public data, targets and commitments and do not assess implementation. The full breakdown is on the <a href="#scorecards">Scorecards</a> page.</p>
+<h3>NDCs and energy access</h3>
+<p>Each country's latest NDC text, from Climate Watch, is screened for references to electricity access, electrification, clean cooking and improved stoves. "Linked to an access target" means the NDC sets a number and a date, recorded with the exact sentence.</p>
+<h3>E-cooking focus countries</h3>
+<p>The 35 Sub-Saharan countries with a published Mission 300 National Energy Compact.</p>
+<h3 style="margin-top:18px">How AI is used, and what people check</h3>
+<p><b>What AI does.</b> An AI assistant (Claude, made by Anthropic) runs the weekly refresh. It gathers data through the public APIs of the World Bank, AfDB (IATI), WHO, ESMAP, the OECD, NASA and Climate Watch. It also reads bank project documents, progress and completion reports and NDC texts, proposes each project's category and access share with a link to the page it used, runs the cross-checks on the banks' figures, and drafts the page text.</p>
+<p><b>What a person checks.</b> ACCESS staff review every project entry every Monday, alongside the weekly refresh. A figure is marked Confirmed once the reviewer's sign-off is recorded against it in the verification register. <span id="humanN"></span></p>
+<p><b>What the labels mean.</b> <b>Confirmed:</b> Read from the project documents, with an ACCESS reviewer's sign-off recorded in the register. <b>Checked:</b> Read from the project documents by the AI assistant, with the source link kept in the verification register; awaiting the next weekly ACCESS review. <b>Bank-reported, review pending:</b> This figure comes from the bank's own published data. It has not yet been checked against project documents, and its category comes from an automatic screen of the project title and the bank's own coding. NDC access labels follow the same rule: "Mentioned" is an automatic text screen, and each "Linked to an access target" quote was read by the AI from the NDC text.</p>
+</div></div></div></section>
 <section class="band alt" id="sources"><div class="wrap">
-<h2>Sources, method and data status</h2>
+<h2>Sources and data status</h2>
 <div class="g2"><div>
 <h3>Data status</h3><div class="scroll"><table><thead><tr><th>Source</th><th>Last refreshed</th><th>Status</th></tr></thead><tbody id="status"></tbody></table></div>
 <p class="small">The data refreshes automatically every Monday at 07:00 Nairobi time. If a source fails, the last good data stays on the page and the failure shows here.</p>
@@ -282,13 +326,7 @@ thead tr.grp th.ge{background:color-mix(in srgb,var(--teal) 12%,transparent)}the
 <p><b>World Bank finance:</b> Projects API, SSA regions, total IBRD/IDA commitment × energy sub-sector percentages, by board approval year. Years with less than 80% sector coding are left out. Mining, trust funds, IFC and MIGA excluded.</p>
 <p><b>AfDB finance:</b> AfDB IATI data via d-portal (XM-DAC-46002), energy CRS codes, North Africa and Djibouti excluded, classified by project title because CRS codes were unreliable. Year is activity start.</p>
 <p><b>Clean cooking:</b> WDI clean cooking total, urban and rural; WHO Global Health Observatory population by main cooking fuel; ESMAP Multi-Tier Framework survey results (cooking Tier 0 to 5) for the 11 SSA countries surveyed; World Bank Projects full-text search for clean cooking and cookstoves; AfDB IATI energy titles mentioning cooking.</p>
-<p><b>What counts as energy access:</b> there is no bank or OECD code for access, so each project is judged against seven criteria adapted from the CAFOD/ODI methodology (after Oil Change International): new connections or clean cooking for low-income households; services for the poor such as clinics, schools and telecoms; reliability in areas serving the poor; affordability measures targeted at access; productive uses in energy-poor communities; grid extension to new peri-urban areas; and rural or off-grid solutions. Checked projects record which criteria they meet. Unchecked projects use a title screen for the same ideas until they are checked.</p>
 <p><b>Mission 300:</b> World Bank Group Mission 300 Progress Portal and National Energy Compacts page; AfDB Mission 300 Progress Tracker (MapAfrica). <b>NDCs:</b> Climate Watch (WRI).</p>
-<p class="small">All amounts current US$, not inflation-adjusted. Every project is checked against the bank's own project documents on a rolling weekly cycle, biggest and newest first.</p>
-<h3 style="margin-top:18px">How AI is used, and what people check</h3>
-<p><b>What AI does.</b> An AI assistant (Claude, made by Anthropic) runs the weekly refresh. It gathers data through the public APIs of the World Bank, AfDB (IATI), WHO, ESMAP, the OECD, NASA and Climate Watch. It also reads bank project documents, progress and completion reports and NDC texts, proposes each project's category and access share with a link to the page it used, runs the cross-checks on the banks' figures, and drafts the page text.</p>
-<p><b>What a person checks.</b> ACCESS staff review the AI's readings in the verification register. ACCESS staff review the figures every Monday, alongside the weekly refresh. A figure is marked Confirmed once the reviewer's sign-off is recorded against it in the verification register. <span id="humanN"></span></p>
-<p><b>What the labels mean.</b> <b>Confirmed:</b> read from the project documents, with an ACCESS reviewer's sign-off recorded in the register. <b>Checked:</b> read from the project documents by the AI assistant, with the source link kept in the verification register; awaiting the next weekly ACCESS review. <b>Bank-reported, review pending:</b> this figure comes from the bank's own published data. It has not yet been checked against project documents, and its category comes from an automatic screen of the project title and the bank's own coding. NDC access labels follow the same rule: "Mentioned" is an automatic text screen, and each "Linked to an access target" quote was read by the AI from the NDC text.</p>
 </div></div></div></section>
 <script>
 {
@@ -454,6 +492,18 @@ rows=S.map((v,j)=>[v,j]).sort((a,b)=>b[0]-a[0]).map(([v,j])=>bar(CAT[j][0]+`<br>
 $('#srcbars').innerHTML=rows;$('#srcN').textContent=note};ds();
 $('#srcI').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('#srcI').children)x.setAttribute('aria-pressed',x===b);si=b.dataset.v;ds()};
 }
+function renderHome(D){
+const A=D.acc,L=A.years.length-1,W=D.m300.wbg,F=D.m300.afdb,V=D.verify,C=D.checks||[],NA=D.ndcAcc||{};
+const nT=Object.values(NA).filter(v=>v.lvl==='target').length,nq=C.filter(c=>c.status==='discrepancy'||c.status==='query').length;
+const P=[['access','Electricity access',`${A.a[L]}% of people have power; ${A.noE[L]} m still do not`],['cooking','Clean cooking',`${A.c[L]}% cook cleanly; Tier 3 to 5 survey results`],['ecook','E-cooking','Cooking with electricity in the 35 focus countries'],['finance','Finance','World Bank and AfDB energy money, and who it reaches'],['m300','Mission 300',`${Math.round((W.connected+F.connected)/1e6)} m people connected toward 300 m`],['watch','Watchlists','Largest fossil-fuel and access projects'],['countries','Countries','All 48 countries side by side, with NDC access links'],['scorecards','Scorecards','A to E grades for every country, with the method'],['ndc','NDCs','Who has submitted a 2025 climate plan'],['checks','MDB checks',`Banks' own figures tested: ${nq} need an answer`],['gaps','Data gaps','What the banks do not publish'],['methodology','Methodology','How the figures are built and checked, and how AI is used'],['sources','Sources and status','Every data source and when it last refreshed']];
+$('#homeLinks').innerHTML=P.map(([h,t,d])=>`<a href="#${h}"><b>${t}</b><span>${esc(d)}</span></a>`).join('');
+const f=[`${A.noE[L]} million people in Sub-Saharan Africa still lack electricity and ${A.noC[L]} million cook with polluting fuels (${A.years[L]}).`,`Mission 300 has connected about ${Math.round((W.connected+F.connected)/1e6)} million people, ${Math.round((W.connected+F.connected)/3e6)}% of the 300 million goal.`];
+const IG=D.income;if(IG){const R=D.rows.filter(r=>r.pop),m=r=>(r.wb||0)+(r.af||0),n=r=>r.a24!=null?r.pop*(100-r.a24)/100:0,tm=R.reduce((a,r)=>a+m(r),0),tn=R.reduce((a,r)=>a+n(r),0),lo=R.filter(r=>IG[r.iso]==='Low income');f.push(`Low-income countries are home to ${Math.round(lo.reduce((a,r)=>a+n(r),0)/tn*100)}% of people without power but receive ${Math.round(lo.reduce((a,r)=>a+m(r),0)/tm*100)}% of energy money.`)}
+if(nT)f.push(`${nT} of 48 countries' latest NDCs set a quantified energy access target.`);
+if(nq)f.push(`${nq} bank figures show a discrepancy or need an explanation from the bank.`);
+$('#homeFind').innerHTML=f.map(x=>`<li>${esc(x)}</li>`).join('');
+$('#homeUpd').textContent=`Last refreshed ${D.meta?.run||''}. ${V?`Checked against project documents: ${V.wb.checked}% of World Bank and ${V.af.checked}% of AfDB energy money.`:''}`;
+}
 function render(D){
 const A=D.acc,Y=A.years,L=Y.length-1;
 $('#upd').textContent=D.meta?.run||'';
@@ -489,7 +539,7 @@ $('#st').textContent=`Share of ${fm(T)} committed, ${yrs[0]}–${yrs.at(-1)}`;
 $('#share').innerHTML=S.map((v,j)=>bar(CAT[j][0],v,T,CAT[j][1],Math.round(v/T*100)+'%')).join('')+bar('Access (ACCESS estimate)',Ac,T,'#f2c14e',Math.round(Ac/T*100)+'%')+(inst==='wb'&&yrs.some(k=>src[k][9])?bar('Labelled "access" by the World Bank',yrs.reduce((a,k)=>a+(src[k][9]||0),0),T,'#f7dc8f',Math.round(yrs.reduce((a,k)=>a+(src[k][9]||0),0)/T*100)+'%'):'');
 $('#fsrc').textContent=inst==='wb'?`Source: World Bank Projects API, energy sub-sector shares of IBRD/IDA commitments, 2015–${D.wb.last} (later years left out until sector coding is at least 80% complete).`:'Source: AfDB IATI data via d-portal, energy activities in SSA, classified by project title.';
 const ida=yrs.reduce((a,k)=>a+(src[k][6]||0),0),ibrd=yrs.reduce((a,k)=>a+(src[k][7]||0),0);const topF=D.fossil.filter(r=>r[0]===(inst==='wb'?'World Bank':'AfDB')).slice(0,2);
-$('#fnote').innerHTML=(inst==='wb'&&yrs.some(k=>src[k][9])?`The World Bank tags ${Math.round(yrs.reduce((a,k)=>a+(src[k][9]||0),0)/T*100)}% of this money with its own "Access to Energy" theme, including large hydropower and transmission projects. ACCESS's estimate counts only money that meets at least one of seven access criteria (see Sources and method). `:'')+(inst==='wb'?`IDA grants and credits make up about ${Math.round(ida/T*100)}% of this money and IBRD loans about ${Math.round(ibrd/T*100)}%. `:`Disbursements reported: <b>${fm(yrs.reduce((a,k)=>a+src[k][6],0))}</b>, about ${Math.round(yrs.reduce((a,k)=>a+src[k][6],0)/T*100)}% of commitments. `)+(topF.length?`Largest fossil-coded items: ${topF.map(r=>esc(r[1])+' ('+r[3]+', $'+r[4]+' m)').join('; ')}.`:'')};
+$('#fnote').innerHTML=(inst==='wb'&&yrs.some(k=>src[k][9])?`The World Bank tags ${Math.round(yrs.reduce((a,k)=>a+(src[k][9]||0),0)/T*100)}% of this money with its own "Access to Energy" theme, including large hydropower and transmission projects. ACCESS's estimate counts only money that meets at least one of seven access criteria (see Methodology). `:'')+(inst==='wb'?`IDA grants and credits make up about ${Math.round(ida/T*100)}% of this money and IBRD loans about ${Math.round(ibrd/T*100)}%. `:`Disbursements reported: <b>${fm(yrs.reduce((a,k)=>a+src[k][6],0))}</b>, about ${Math.round(yrs.reduce((a,k)=>a+src[k][6],0)/T*100)}% of commitments. `)+(topF.length?`Largest fossil-coded items: ${topF.map(r=>esc(r[1])+' ('+r[3]+', $'+r[4]+' m)').join('; ')}.`:'')};
 const V=D.verify;if(V){$('#verbars').innerHTML=bar('World Bank',V.wb.checked,100,'var(--teal)',V.wb.checked+'%')+bar('AfDB',V.af.checked,100,'var(--teal)',V.af.checked+'%');
 $('#vernote').textContent=`Share of committed money checked so far: World Bank ${V.wb.nChecked} of ${V.wb.n} projects, AfDB ${V.af.nChecked} of ${V.af.n} activities. Reviewer sign-off recorded in the register: World Bank ${V.wb.confirmed}%, AfDB ${V.af.confirmed}% of money. Rolling weekly check, biggest and newest projects first; register updated ${V.asof}.`}
 if(V){$('#humanN').textContent=(V.wb.confirmed||V.af.confirmed)?`Sign-off is recorded for ${V.wb.confirmed}% of World Bank and ${V.af.confirmed}% of AfDB energy money. Projects added or changed since the last review show as Checked until the next one.`:'No sign-off has been recorded yet.'}
@@ -517,6 +567,7 @@ $('#ctiles').innerHTML=D.rows.map(r=>{const c=comp[r.name];return `<div tabindex
 $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Saharan countries. Source: Mission 300 National Energy Compacts page, read ${W.asof}.`;
 
 // clean cooking
+renderHome(D);
 renderCook(D);
 renderEcook(D);
 renderWho(D);
@@ -555,6 +606,12 @@ $('#gapbox').innerHTML='<div>'+gp(`${G.genericPct}% of AfDB energy money is code
 const NM={wdi:'World Bank access data (WDI)',cookWdi:'Clean cooking urban/rural (WDI)',whoFuels:'Cooking fuels by type (WHO)',mtfCooking:'Cooking tiers (ESMAP MTF surveys)',cookFinance:'Clean cooking projects (World Bank)',verify:'Verification register (weekly document check)',oecdCrs:'OECD Creditor Reporting System (cross-check)',wbProjects:'World Bank projects',afdbIati:'AfDB projects (IATI)',climateWatch:'NDCs (Climate Watch)',ndcAccess:'NDC texts, energy access screen (Climate Watch)',incomeGroups:'Country income groups (World Bank)',afdbM300:'AfDB Mission 300 tracker',wbgM300:'World Bank Mission 300 portal'};
 $('#status').innerHTML=Object.entries(NM).map(([k,n])=>{const m=D.meta?.[k]||{};return `<tr><td>${n}</td><td>${esc(m.updated||'–')}</td><td style="color:${m.ok===false?'var(--or2)':'inherit'}">${m.manual?'Entered by hand from the public AfDB tracker, '+esc(m.manual):m.ok===false?'Last try failed ('+esc(m.tried)+'); showing last good data':'OK'}</td></tr>`}).join('');
 }
+const PG=[...document.querySelectorAll('nav.scroll a')].map(a=>a.getAttribute('href').slice(1));
+const go=()=>{let h=decodeURIComponent(location.hash.slice(1))||'home';if(!PG.includes(h)){const el=document.getElementById(h);h=el?.closest('section.band')?.id||'home'}
+document.body.dataset.page=h;for(const sc of document.querySelectorAll('section.band'))sc.classList.toggle('on',sc.id===h);
+for(const a of document.querySelectorAll('nav.scroll a')){const on=a.getAttribute('href')==='#'+h;if(on){a.setAttribute('aria-current','page');a.scrollIntoView({block:'nearest',inline:'nearest'})}else a.removeAttribute('aria-current')}
+const t=decodeURIComponent(location.hash.slice(1));const el=t&&t!==h?document.getElementById(t):null;if(el)el.scrollIntoView();else window.scrollTo(0,0)};
+addEventListener('hashchange',go);go();
 fetch('data.json',{cache:'no-store'}).then(r=>{if(!r.ok)throw 0;return r.json()}).then(render).catch(()=>{$('#h1').textContent='Data could not be loaded. Please refresh the page.'});
 }
 </script></body></html>
