@@ -86,6 +86,7 @@ nav.scroll a[aria-current=page]{background:var(--band);color:#fff}
 .tiles2{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}.tiles2 a{display:block;text-decoration:none;color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--bg)}.tiles2 a:hover{border-color:var(--teal)}.tiles2 b{display:block;font:700 15px Montserrat,sans-serif}.tiles2 span{display:block;font-size:13px;color:var(--soft);margin-top:4px}
 @media print{section.band{display:none!important}section.band.on{display:block!important}}
 .brand .ttl{font:700 clamp(18px,2.2vw,24px)/1.2 Montserrat,sans-serif;color:#fff}
+a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px solid #fff}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(c.closest('table').tHead?.rows[c.closest('table').tHead.rows.length-1]||c.closest('table').rows[0]).cells[i]?.textContent.replace(' ↕','')||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -382,7 +383,7 @@ const gr=s=>s==null?'–':s>=80?'A':s>=65?'B':s>=50?'C':s>=35?'D':'E';
 const lc=v=>v==null?'var(--line)':v>=.66?'var(--teal)':v>=.33?'#e0a33a':'var(--or)';
 const rk=S.slice().sort((a,b)=>(b.score??-1)-(a.score??-1));rk.forEach((r,i)=>r.rank=i+1);
 const cnt={};rk.forEach(r=>cnt[gr(r.score)]=(cnt[gr(r.score)]||0)+1);
-$('#hSc').textContent=`Only ${(cnt.A||0)+(cnt.B||0)} of 48 countries score A or B on energy access and Mission 300; ${(cnt.D||0)+(cnt.E||0)} score D or E`;
+window.SCX={ab:(cnt.A||0)+(cnt.B||0),de:(cnt.D||0)+(cnt.E||0)};$('#hSc').textContent=`Only ${(cnt.A||0)+(cnt.B||0)} of 48 countries score A or B on energy access and Mission 300; ${(cnt.D||0)+(cnt.E||0)} score D or E`;
 let sk='score',dir=-1,sel=rk[0]?.iso;
 const pc=v=>v<0?'–':Math.round(v*100)+'%';
 const tb=()=>{const q=$('#sq').value.toLowerCase();const rs=S.filter(r=>r.name.toLowerCase().includes(q)).sort((a,b)=>{const x=a[sk]??-1,y=b[sk]??-1;return typeof x==='string'?dir*x.localeCompare(y):dir*(x-y)});
@@ -512,10 +513,18 @@ const A=D.acc,L=A.years.length-1,W=D.m300.wbg,F=D.m300.afdb,V=D.verify,C=D.check
 const nT=Object.values(NA).filter(v=>v.lvl==='target').length,nq=C.filter(c=>c.status==='discrepancy'||c.status==='query').length;
 const P=[['access','Electricity access',`${A.a[L]}% of people have power; ${A.noE[L]} m still do not`],['cooking','Clean cooking',`${A.c[L]}% cook cleanly; Tier 3 to 5 survey results`],['ecook','E-cooking','Cooking with electricity in the 35 focus countries'],['finance','Finance','World Bank and AfDB energy money, and who it reaches'],['m300','Mission 300',`${Math.round((W.connected+F.connected)/1e6)} m people connected toward 300 m`],['watch','Watchlists','Largest fossil-fuel and access projects'],['countries','Countries','All 48 countries side by side, with NDC access links'],['scorecards','Scorecards','A to E grades for every country, with the method'],['ndc','NDCs','Who has submitted a 2025 climate plan'],['checks','MDB checks',`Banks' own figures tested: ${nq} need an answer`],['gaps','Data gaps','What the banks do not publish'],['methodology','Methodology','How the figures are built and checked, and how AI is used'],['sources','Sources and status','Every data source and when it last refreshed']];
 $('#homeLinks').innerHTML=P.map(([h,t,d])=>`<a href="#${h}"><b>${t}</b><span>${esc(d)}</span></a>`).join('');
-const f=[`${A.noE[L]} million people in Sub-Saharan Africa still lack electricity and ${A.noC[L]} million cook with polluting fuels (${A.years[L]}).`,`Mission 300 has connected about ${Math.round((W.connected+F.connected)/1e6)} million people, ${Math.round((W.connected+F.connected)/3e6)}% of the 300 million goal.`];
+const tot=(Y)=>Object.values(Y).reduce((a,v)=>[a[0]+v.slice(0,5).reduce((x,y)=>x+y,0),a[1]+v[5]],[0,0]),wt=tot(D.wb.years),at=tot(D.af.years),fin=wt[0]+at[0],accS=Math.round((wt[1]+at[1])/fin*100);
+const comb=W.connected+F.connected,rem=Math.max(0.5,(new Date('2030-12-31')-new Date())/3.156e10),needY=Math.round((300e6-comb)/rem/1e6),bestY=Math.max(...(W.byFY||[]).map(v=>v[1]),0);
+const SX=window.SCX||{},NX=window.NDX||{};
+$('#h1').textContent=`Since 2015 the World Bank and AfDB have committed ${fm(fin)} to energy in Sub-Saharan Africa, but only about ${accS}% is aimed at getting people connected, and Mission 300 is ${Math.round(comb/3e6)}% of the way to its goal`;
+$('#lead').textContent='An independent civil society tracker of the money, promises and results behind energy access in Sub-Saharan Africa: where the banks\' money goes, whether Mission 300 is on course, what governments have pledged in their climate plans, and how each country scores.';
+const lk=(h,b,t,w)=>`<a href="#${h}" class="kpi${w?' w':''}" style="text-decoration:none;color:inherit"><b>${b}</b><small>${t}</small></a>`;
+$('#kpis').innerHTML=lk('finance',fm(fin),`World Bank and AfDB energy commitments since 2015; about ${accS}% aimed at access (Finance)`)+lk('m300',Math.round(comb/1e6)+' m',`people connected under Mission 300, ${Math.round(comb/3e6)}% of 300 m; about ${needY} m a year now needed (Mission 300)`,1)+(NX.test?lk('ndc',NX.off+' of '+NX.test,`national access targets in the latest NDCs that are off pace (NDCs)`,1):'')+(SX.ab!=null?lk('scorecards',SX.ab+' of 48',`countries score A or B on access and Mission 300; ${SX.de} score D or E (Scorecards)`):'');
+const f=[];
 const IG=D.income;if(IG){const R=D.rows.filter(r=>r.pop),m=r=>(r.wb||0)+(r.af||0),n=r=>r.a24!=null?r.pop*(100-r.a24)/100:0,tm=R.reduce((a,r)=>a+m(r),0),tn=R.reduce((a,r)=>a+n(r),0),lo=R.filter(r=>IG[r.iso]==='Low income');f.push(`Low-income countries are home to ${Math.round(lo.reduce((a,r)=>a+n(r),0)/tn*100)}% of people without power but receive ${Math.round(lo.reduce((a,r)=>a+m(r),0)/tm*100)}% of energy money.`)}
-if(nT)f.push(`${nT} of 48 countries' latest NDCs set a quantified energy access target.`);
-if(nq)f.push(`${nq} bank figures show a discrepancy or need an explanation from the bank.`);
+const zero=(W.projects||[]).filter(r=>r[2]===0).length;if(zero)f.push(`${zero} of ${(W.projects||[]).length} World Bank Group Mission 300 operations still report zero people connected.`);
+if(nq)f.push(`${nq} of the banks' own figures show a discrepancy or need an explanation from the bank.`);
+const nm=Object.values(NA).filter(v=>v.lvl==='mentioned').length;if(nm)f.push(`${nm} countries mention energy access in their NDC but set no target.`);
 $('#homeFind').innerHTML=f.map(x=>`<li>${esc(x)}</li>`).join('');
 }
 function renderNdcAcc(D){
@@ -526,7 +535,7 @@ const has=(r,k)=>(r.n.cov||'').includes(k);
 const pace=r=>{const n=r.n;if(!n.pm||n.tp==null||!n.ty)return null;const el=n.pm==='elec',now=el?r.a24:r.c24,base=el?r.a15:r.c15,y=el?r.aY:(CT[r.iso]?.y||r.aY);if(now==null||base==null||!y)return null;
 if(now>=n.tp)return{ok:2,t:'Target already reached'};if(n.ty<=y)return{ok:0,t:'Deadline passed without reaching it'};const need=(n.tp-now)/(n.ty-y),act=(now-base)/(y-2015);
 return{ok:act>=need?1:0,need,act,t:`${act>=0?'+':''}${act.toFixed(1)} pts a year since 2015; ${need.toFixed(1)} needed`}};
-const P=T.map(r=>({...r,p:pace(r)})),onp=P.filter(r=>r.p&&r.p.ok>=1).length,offp=P.filter(r=>r.p&&r.p.ok===0).length;
+const P=T.map(r=>({...r,p:pace(r)})),onp=P.filter(r=>r.p&&r.p.ok>=1).length,offp=P.filter(r=>r.p&&r.p.ok===0).length;window.NDX={t:T.length,off:offp,test:onp+offp};
 $('#hNa').textContent=`${T.length} of 48 countries set an energy access target in their latest NDC; of those that can be tested, ${offp} are off pace`;
 $('#nak').innerHTML=kpi(T.length,'NDCs with a quantified access target',0,1)+kpi(T.filter(r=>has(r,'Electricity')).length+' · '+T.filter(r=>has(r,'cooking')).length,'targets on electricity · on clean cooking',0,1)+kpi(M.length,'mention access without a target',0,1)+kpi(offp+' of '+(onp+offp),'testable targets off pace',1,1);
 let f='all';const dt=()=>{const rs=P.filter(r=>f==='all'||has(r,f==='Electricity'?'Electricity':'cooking')).sort((a,b)=>(a.n.ty||9999)-(b.n.ty||9999)||a.name.localeCompare(b.name));
@@ -540,11 +549,8 @@ $('#nam').textContent=M.map(r=>r.name).join(', ')||'None';$('#nan0').textContent
 function render(D){
 const A=D.acc,Y=A.years,L=Y.length-1;
 const W=D.m300.wbg,F=D.m300.afdb,comb=(W.connected+F.connected);
-$('#h1').textContent=`Electricity access has climbed from ${Math.round(A.a[0])}% to ${Math.round(A.a[L])}% since Paris, but ${A.noE[L]} million people still lack power and ${A.noC[L]} million cook with polluting fuels`;
 const wbS=[0,1,2,3,4].map(j=>Object.values(D.wb.years).reduce((a,v)=>a+v[j],0)),wbT=wbS.reduce((a,b)=>a+b,0);
 const afT=Object.values(D.af.years).reduce((a,v)=>a+v.slice(0,5).reduce((x,y)=>x+y,0),0);
-$('#lead').textContent=`Most World Bank energy money in the region goes to grids (${Math.round(wbS[2]/wbT*100)}%), and ${Math.round(wbS[0]/wbT*100)}% to renewable generation. Mission 300 has connected about ${Math.round(comb/1e6)} million people toward 300 million by 2030.`;
-$('#kpis').innerHTML=kpi(A.a[L]+'%',`SSA electricity access, ${Y[L]} (${A.a[0]}% in 2015)`)+kpi(A.noE[L]+' m',`people without electricity, ${Y[L]} (${A.noE[0]} m in 2015)`,1)+kpi(A.noC[L]+' m',`people without clean cooking, ${Y[L]} (${A.noC[0]} m in 2015)`,1)+kpi(Math.round(comb/1e6)+' m','people connected under Mission 300 so far (target 300 m by 2030)');
 // access
 $('#hAcc').textContent=`Rural access went from ${A.r[0]}% to ${A.r[L]}%, but cities are still at ${A.u[L]}%`;
 const s1=$('#s1');obs(s1,()=>{const Wd=s1.clientWidth,H=s1.clientHeight;if(!Wd)return;const nar=Wd<520,m={l:38,r:nar?12:56,t:12,b:26},iw=Wd-m.l-m.r,ih=H-m.t-m.b;const x=i=>m.l+i*iw/L,y=v=>m.t+ih-v/100*ih;let g='';
@@ -599,12 +605,12 @@ $('#ctiles').innerHTML=D.rows.map(r=>{const c=comp[r.name];return `<div tabindex
 $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Saharan countries. Source: Mission 300 National Energy Compacts page, read ${W.asof}.`;
 
 // clean cooking
-renderHome(D);
 renderNdcAcc(D);
 renderCook(D);
 renderEcook(D);
 renderWho(D);
 renderScore(D);
+renderHome(D);
 
 // independent checks on MDB figures
 {const C=D.checks||[];const n=x=>x==null?'–':typeof x==='string'?esc(x):Math.abs(x)>=1e6?(x/1e6).toFixed(1)+' m':Math.abs(x)<100&&x%1?x.toFixed(1):Math.round(x).toLocaleString('en');
