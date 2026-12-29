@@ -87,6 +87,7 @@ nav.scroll a[aria-current=page]{background:var(--band);color:#fff}
 @media print{section.band{display:none!important}section.band.on{display:block!important}}
 .brand .ttl{font:700 clamp(18px,2.2vw,24px)/1.2 Montserrat,sans-serif;color:#fff}
 a.kpi:hover{background:rgba(255,255,255,.2)}a.kpi:focus-visible{outline:3px solid #fff}
+@media(min-width:901px){#kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=(c.closest('table').tHead?.rows[c.closest('table').tHead.rows.length-1]||c.closest('table').rows[0]).cells[i]?.textContent.replace(' ↕','')||''}}).observe(document,{childList:true,subtree:true})</script>
 </head>
@@ -519,7 +520,7 @@ const SX=window.SCX||{},NX=window.NDX||{};
 $('#h1').textContent=`Since 2015 the World Bank and AfDB have committed ${fm(fin)} to energy in Sub-Saharan Africa, but only about ${accS}% is aimed at getting people connected, and Mission 300 is ${Math.round(comb/3e6)}% of the way to its goal`;
 $('#lead').textContent='An independent civil society tracker of the money, promises and results behind energy access in Sub-Saharan Africa: where the banks\' money goes, whether Mission 300 is on course, what governments have pledged in their climate plans, and how each country scores.';
 const lk=(h,b,t,w)=>`<a href="#${h}" class="kpi${w?' w':''}" style="text-decoration:none;color:inherit"><b>${b}</b><small>${t}</small></a>`;
-$('#kpis').innerHTML=lk('finance',fm(fin),`World Bank and AfDB energy commitments since 2015; about ${accS}% aimed at access (Finance)`)+lk('m300',Math.round(comb/1e6)+' m',`people connected under Mission 300, ${Math.round(comb/3e6)}% of 300 m; about ${needY} m a year now needed (Mission 300)`,1)+(NX.test?lk('ndc',NX.off+' of '+NX.test,`national access targets in the latest NDCs that are off pace (NDCs)`,1):'')+(SX.ab!=null?lk('scorecards',SX.ab+' of 48',`countries score A or B on access and Mission 300; ${SX.de} score D or E (Scorecards)`):'');
+$('#kpis').innerHTML=lk('finance',fm(fin),`World Bank and AfDB energy commitments since 2015; about ${accS}% aimed at access (Finance)`)+lk('m300',Math.round(comb/1e6)+' m',`people connected under Mission 300, ${Math.round(comb/3e6)}% of 300 m; about ${needY} m a year now needed (Mission 300)`,1)+(NX.test?lk('ndc',NX.off+' of '+NX.test,`national access targets in the latest NDCs that are off pace (NDCs)`,1):'');
 const f=[];
 const IG=D.income;if(IG){const R=D.rows.filter(r=>r.pop),m=r=>(r.wb||0)+(r.af||0),n=r=>r.a24!=null?r.pop*(100-r.a24)/100:0,tm=R.reduce((a,r)=>a+m(r),0),tn=R.reduce((a,r)=>a+n(r),0),lo=R.filter(r=>IG[r.iso]==='Low income');f.push(`Low-income countries are home to ${Math.round(lo.reduce((a,r)=>a+n(r),0)/tn*100)}% of people without power but receive ${Math.round(lo.reduce((a,r)=>a+m(r),0)/tm*100)}% of energy money.`)}
 const zero=(W.projects||[]).filter(r=>r[2]===0).length;if(zero)f.push(`${zero} of ${(W.projects||[]).length} World Bank Group Mission 300 operations still report zero people connected.`);
