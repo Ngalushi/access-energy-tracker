@@ -348,7 +348,7 @@ def ndc_access():
         m = man.get(c)
         if m and m.get("level") == "target":
             if m.get("document") == d["document_type"]:
-                out.update(lvl="target", q=m.get("quote", ""), by=m.get("checked_by", ""), on=m.get("checked_on", ""))
+                out.update(lvl="target", q=m.get("quote", ""), by=m.get("checked_by", ""), on=m.get("checked_on", ""), cov=m.get("covers", ""), pm=m.get("pace_metric", ""), tp=float(m["target_pct"]) if m.get("target_pct") else None, ty=int(m["target_year"]) if m.get("target_year") else None, sm=m.get("summary", ""))
             else:
                 out["note"] = "A newer NDC has been published since the access target was recorded; review pending."
         return c, out

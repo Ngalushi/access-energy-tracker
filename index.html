@@ -277,8 +277,20 @@ nav.scroll a[aria-current=page]{background:var(--band);color:#fff}
 <div class="legend"><span><i style="background:var(--teal)"></i>2025 NDC submitted</span><span><i style="background:var(--po)"></i>Latest is 2020-era or first NDC</span><span><i style="background:var(--or)"></i>No NDC on file</span><span>● BTR 1 submitted</span></div>
 <p class="small">Source: Climate Watch NDC data (WRI). All 54 countries.</p></div>
 <div class="card"><h3>What this means for the tracker</h3><p id="ndcP"></p>
-<p>The next step is reading each new NDC for its electricity access, clean cooking and renewable targets, and linking them to the projects above.</p></div>
-</div></div></section>
+<p>Below, each country's latest NDC is read for what it commits to on electricity access and clean cooking, and each quantified target is tested against the country's actual pace since 2015.</p></div>
+</div>
+<h2 style="margin-top:36px" id="hNa">Energy access in the NDCs</h2>
+<p class="measures"><b>What this shows:</b> Whether each country's latest climate plan (NDC) commits to energy access, and for those that set a number and a date, whether the country is moving fast enough to meet it.</p>
+<div class="kpis" id="nak" style="margin-top:0;color:var(--ink)"></div>
+<div class="card" style="margin-top:20px"><h3>Access targets in the latest NDCs</h3>
+<div class="seg" role="group" aria-label="Filter targets" id="naf"><button aria-pressed="true" data-v="all">All targets</button><button aria-pressed="false" data-v="Electricity">Electricity</button><button aria-pressed="false" data-v="Clean cooking">Clean cooking</button></div>
+<div class="scroll"><table class="stack"><thead><tr><th>Country</th><th>What the NDC commits to</th><th>Covers</th><th class="n">By</th><th class="n">Now</th><th>On pace?</th></tr></thead><tbody id="nab"></tbody></table></div>
+<p class="small" id="nan"></p></div>
+<div class="g2" style="margin-top:20px">
+<div class="card"><h3>Mention energy access, but set no target</h3><p class="small" style="margin-top:0">These NDCs refer to electricity access, electrification, clean cooking or improved stoves without a number and a date. They are the clearest openings for advocacy: the intent is there, the commitment is not.</p><p id="nam"></p></div>
+<div class="card"><h3>No mention of energy access</h3><p id="nan0"></p><p class="small">Read from Climate Watch's copy of each country's latest NDC. Climate Watch can lag a few weeks behind new submissions to the UNFCCC.</p></div>
+</div>
+</div></section>
 
 <section class="band alt" id="checks"><div class="wrap">
 <h2>Checking the banks' own figures</h2>
@@ -506,6 +518,25 @@ if(nT)f.push(`${nT} of 48 countries' latest NDCs set a quantified energy access 
 if(nq)f.push(`${nq} bank figures show a discrepancy or need an explanation from the bank.`);
 $('#homeFind').innerHTML=f.map(x=>`<li>${esc(x)}</li>`).join('');
 }
+function renderNdcAcc(D){
+const NA=D.ndcAcc||{};if(!Object.keys(NA).length){$('#nak').innerHTML='';$('#nab').innerHTML='<tr><td colspan="6" class="small">NDC texts load with the next weekly refresh.</td></tr>';return}
+const CT=D.cook?.ctry||{},rows=D.rows.map(r=>({...r,n:NA[r.iso]||{}}));
+const T=rows.filter(r=>r.n.lvl==='target'),M=rows.filter(r=>r.n.lvl==='mentioned'),Z=rows.filter(r=>r.n.lvl==='none');
+const has=(r,k)=>(r.n.cov||'').includes(k);
+const pace=r=>{const n=r.n;if(!n.pm||n.tp==null||!n.ty)return null;const el=n.pm==='elec',now=el?r.a24:r.c24,base=el?r.a15:r.c15,y=el?r.aY:(CT[r.iso]?.y||r.aY);if(now==null||base==null||!y)return null;
+if(now>=n.tp)return{ok:2,t:'Target already reached'};if(n.ty<=y)return{ok:0,t:'Deadline passed without reaching it'};const need=(n.tp-now)/(n.ty-y),act=(now-base)/(y-2015);
+return{ok:act>=need?1:0,need,act,t:`${act>=0?'+':''}${act.toFixed(1)} pts a year since 2015; ${need.toFixed(1)} needed`}};
+const P=T.map(r=>({...r,p:pace(r)})),onp=P.filter(r=>r.p&&r.p.ok>=1).length,offp=P.filter(r=>r.p&&r.p.ok===0).length;
+$('#hNa').textContent=`${T.length} of 48 countries set an energy access target in their latest NDC; of those that can be tested, ${offp} are off pace`;
+$('#nak').innerHTML=kpi(T.length,'NDCs with a quantified access target',0,1)+kpi(T.filter(r=>has(r,'Electricity')).length+' · '+T.filter(r=>has(r,'cooking')).length,'targets on electricity · on clean cooking',0,1)+kpi(M.length,'mention access without a target',0,1)+kpi(offp+' of '+(onp+offp),'testable targets off pace',1,1);
+let f='all';const dt=()=>{const rs=P.filter(r=>f==='all'||has(r,f==='Electricity'?'Electricity':'cooking')).sort((a,b)=>(a.n.ty||9999)-(b.n.ty||9999)||a.name.localeCompare(b.name));
+$('#nab').innerHTML=rs.map(r=>{const n=r.n,p=r.p,el=n.pm==='elec',now=n.pm?(el?r.a24:r.c24):(has(r,'Electricity')?r.a24:r.c24);
+const st=!p?'<span class="small">Not testable: target is not a national access rate</span>':p.ok===2?'<span class="pill vC">Reached</span>':p.ok===1?`<span class="pill vC">On pace</span><div class="small">${esc(p.t)}</div>`:`<span class="pill p0">Off pace</span><div class="small">${esc(p.t)}</div>`;
+return `<tr><td><b>${esc(r.name)}</b></td><td>${esc(n.sm||'')}<details class="small"><summary>NDC wording</summary>“${esc(n.q||'')}” <i>(${esc((n.doc||'').replace(/_/g,' '))})</i></details></td><td>${esc(n.cov||'')}</td><td class="n">${n.ty||'–'}</td><td class="n">${now!=null?now+'%':'–'}<div class="small">${n.pm==='cook'||(!n.pm&&!has(r,'Electricity'))?'clean cooking':'electricity'}</div></td><td>${st}</td></tr>`}).join('')};
+dt();$('#naf').onclick=e=>{const b=e.target.closest('button');if(!b)return;for(const x of $('#naf').children)x.setAttribute('aria-pressed',x===b);f=b.dataset.v;dt()};
+$('#nan').textContent='"Now" is the latest World Bank WDI rate. "On pace" compares the yearly gain since 2015 with the gain needed each year from now to the NDC deadline. Targets set as numbers of stoves or households, or for urban or rural areas only, cannot be compared with national rates and are shown as not testable. Each target was read from the NDC text by the AI assistant and is awaiting ACCESS review.';
+$('#nam').textContent=M.map(r=>r.name).join(', ')||'None';$('#nan0').textContent=Z.length?Z.map(r=>r.name).join(', ')+'. These countries already have near-universal electricity access, except Equatorial Guinea.':'None';
+}
 function render(D){
 const A=D.acc,Y=A.years,L=Y.length-1;
 const W=D.m300.wbg,F=D.m300.afdb,comb=(W.connected+F.connected);
@@ -569,6 +600,7 @@ $('#csrc').textContent=`${D.rows.filter(r=>comp[r.name]).length} of 48 Sub-Sahar
 
 // clean cooking
 renderHome(D);
+renderNdcAcc(D);
 renderCook(D);
 renderEcook(D);
 renderWho(D);
