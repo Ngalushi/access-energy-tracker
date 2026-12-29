@@ -185,6 +185,7 @@ I2N = {c[1]: c[2] for c in SSA}
 def afdb_iati():
     j = get("https://d-portal.iatistandard.org/q.json", timeout=600, params={"from": "act,sector", "limit": "-1", "select": "aid,title,day_start,commitment,spend,sector_code,sector_percent", "reporting_ref": "XM-DAC-46002"}).json()
     rows = [x for x in j["rows"] if re.match(r"^(23|3226)", str(x["sector_code"])) and (x["day_start"] or 0) >= 16436]
+    if len(rows) < 100: raise RuntimeError(f"d-portal returned only {len(rows)} AfDB energy rows; keeping last good data")
     years, ctry, fossil, accp = {}, {}, [], []
     tot = gen = spent = nos = mism = n = 0
     act_tot, done = {}, set()
